@@ -9,6 +9,7 @@ still do by hand... and runs it on the live books, every day.
 🧪 **Try it yourself:** https://chandanpanda615-lab.github.io/projects/proof.html — run the booking gates and the FIFO knock-off on made-up invoices
 ⚖️ **GST demo:** https://chandanpanda615-lab.github.io/projects/gst.html — match a sales register against the e-invoice portal, same rules as the Python tool
 💻 **The code:** https://github.com/chandanpanda615-lab/automation — cleaned of client data
+📄 **Resume (PDF):** https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Kumar_Panda_Resume.pdf
 
 The thread across everything: **domain expertise turned into software.** Not generic
 scripts — audit methodology, ICAI standards, and tax law encoded into tools that hold
@@ -20,18 +21,26 @@ marked *in progress*.
 
 ---
 
+## 📑 Case studies (1 page each, with PDF)
+
+| # | Case | Problem | Result | Read |
+|---|---|---|---|---|
+| 1 | **6 months of books, cleaned up in 30 days** | Health-scan startup, Apr–Sep books in Zoho Books, no handover | ₹4.5 Cr revenue moved to the scan month; 412 missing bank payments posted; bank reconciliation difference 0 | [Page](https://chandanpanda615-lab.github.io/projects/case-cleanup.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_1_Book_Cleanup.pdf) |
+| 2 | **IFC testing, end to end** | ₹550+ Cr manufacturer, 8 processes, full cycle from process notes to report draft | ₹5.95 Cr revenue difference found between the Q1 lender report and the trial balance | [Page](https://chandanpanda615-lab.github.io/projects/case-ifc.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_2_IFC_Testing.pdf) |
+| 3 | **Purchase bill booking into NetSuite** | ₹1,800+ Cr distributor, 10+ brands, 50+ hubs; by hand, 50 bills took 8–10 hours | ~150 bills a day in about 2 hours; 34 unbooked bills found (₹95.8 lakh) | [Page](https://chandanpanda615-lab.github.io/projects/case-bills.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_3_Bill_Booking.pdf) |
+
 ## 📒 Accounting Operations (the day job)
 
 Purchase bills, prepayments, ledgers and assets in NetSuite for a distribution business.
-Brand, vendor, customer and hub names and rupee amounts are withheld. Counts are real.
+Brand, vendor, customer and hub names are withheld. Counts are real.
 
 | # | System | What it does | Result | Stack |
 |---|---|---|---|---|
-| A1 | **Purchase Bill Booking Pipeline** | Supplier invoice PDFs to NetSuite purchase bills: tax read (free text, then Gemini under a budget cap), e-invoice QR check, all-or-nothing gates, booked ledger against double booking | Grew from **1 brand to 8** in Oct 2026, ~2,400 bills/month in scope; first go-live batch of 130 tied to the rupee | Python · PyMuPDF · zxing-cpp · Gemini · SQLite · NetSuite |
+| A1 | **Purchase Bill Booking Pipeline** | Supplier invoice PDFs to NetSuite purchase bills: tax read (free text, then Gemini under a budget cap), e-invoice QR check, all-or-nothing gates, booked ledger against double booking | Grew from **1 brand to 10+** across 50+ hubs; **~150 bills a day** in about 2 hours; first go-live batch of 130 tied to the rupee | Python · PyMuPDF · zxing-cpp · Gemini · SQLite · NetSuite |
 | A2 | **Vendor Prepayment Knock-off Bot** | Applies advances to open bills oldest-first (FIFO per hub) on the NetSuite screen, dry run by default | Sep 2026: 808 prepayments, 5 brands, **808/808 reconciled**, FIFO clean on 39 vendors | Python · Playwright |
 | A3 | **GRN vs NetSuite Daily Reconciliation** | Hub goods-received lists against bookings, gaps to a per-hub missing-PDF chase list | Open chase items ~79 → 10 in a week | Python · pandas |
 | A4 | **Customer Ledger Builder** | Per-customer ledgers from saved searches, checked against the reco and today's NetSuite balance before sending | 3,310 balances tied, zero variance; runs for a colleague with no Python installed | Python · pandas |
-| A5 | **FAR Proof, Row by Row** | Each asset addition tied to an AP invoice, its PDF and IT register serials | 194 clean + 14 doubtful of 208, tie-out passed; 691 of 713 IT rows linked | Python · PyMuPDF · Playwright |
+| A5 | **FAR Proof, Row by Row** | Each asset addition tied to a purchase invoice, its PDF and IT register serials | 194 clean + 14 doubtful of 208, tie-out passed; 691 of 713 IT rows linked | Python · PyMuPDF · Playwright |
 | A6 | **ROC Strike-off Notices to Excel** | Scanned notices read by a vision model, every CIN checked against the MCA master locally | 40,553 rows, 130 left for review; 972 pages in < 2 hrs for ~$2.60 | Python · vision LLM |
 
 ## ⭐ Selected Work
@@ -73,7 +82,7 @@ Brand, vendor, customer and hub names and rupee amounts are withheld. Counts are
 ## What this work demonstrates
 
 - **Real-world data resilience** — merged cells, multi-format files, regional scripts, broken PDFs.
-- **Accounting rules as code** — GST slabs, IGST vs CGST+SGST, TDS 194Q, posting periods, FIFO knock-off, a ledger that refuses double booking.
+- **Accounting rules as code** — GST slabs, IGST vs CGST+SGST, TDS, posting periods, FIFO knock-off, a ledger that refuses double booking.
 - **Domain logic as code** — CEAVOP assertions, ICAI standards, GST rules, statutory citations.
 - **Modern AI engineering** — RAG pipelines, reusable Claude Skills, vision & embedding models.
 - **End-to-end delivery** — raw PDF/Excel in → Excel reports, dashboards, decks & alerts out.

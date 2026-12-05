@@ -354,3 +354,77 @@ details.more[open] > summary{margin-bottom:14px}
   .card{margin:0 0 10pt}
   a{color:#111;text-decoration:none}
 }
+
+/* ---------- 60-second view ---------- */
+.sixty-h{margin:24px 0 0;font:700 .74rem/1 var(--head);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.sixty .stats{margin-top:10px}
+.sixty .stat{flex:1 1 200px;color:inherit;text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease}
+.sixty .stat:hover{border-color:var(--accent-line);box-shadow:var(--shadow-up);text-decoration:none}
+.sixty .stat .n{font-size:1.9rem}
+@media(min-width:900px){.grid.g3{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- case study pages: screen ---------- */
+.case h2{font-size:1.1rem;margin:0 0 10px}
+.case header h1{line-height:1.2}
+.cs-problem{margin:24px 0 18px;padding:18px 22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:var(--shadow)}
+.cs-problem p{margin:0}
+.cs-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.cs-box{background:var(--surface);border:1px solid var(--line-2);border-radius:11px;padding:11px 14px;font-size:.93rem;line-height:1.5;color:var(--muted);box-shadow:var(--shadow)}
+.cs-box b{display:block;color:var(--text);font-size:.98rem;margin-bottom:3px}
+.cs-box.stop{background:#FBEFEF;border-color:#F0CACA}
+.cs-box.ok{background:var(--green-soft);border-color:var(--green-line)}
+.cs-box.db{background:var(--blue-soft);border-color:var(--blue-line)}
+.cs-arrow{text-align:center;color:var(--accent);font-size:1rem;line-height:1;margin:6px 0}
+.cs-split{display:flex;gap:10px}
+.cs-split .cs-box{flex:1}
+.cs-n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;font:600 .78rem/22px var(--mono);margin-right:7px;vertical-align:1px}
+.cs-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:0 0 14px;box-shadow:var(--shadow);font-size:.93rem}
+.cs-panel p{margin:0 0 8px}.cs-panel p:last-child{margin:0}
+.cs-panel ul{margin:0;padding-left:18px}
+.cs-panel li{margin-bottom:5px}
+table.cs-res{width:100%;border-collapse:collapse;font-size:.9rem}
+table.cs-res td{border-top:1px solid var(--line);padding:8px;vertical-align:top}
+table.cs-res tr:first-child td{border-top:none}
+table.cs-res td:first-child{font-weight:700;white-space:nowrap;color:var(--accent-2)}
+.cs-pre{margin:8px 0;font:500 .8rem/1.6 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.cs-foot{display:none}
+.cs-next{margin:28px 0 8px;text-align:center;font-size:.95rem}
+.cs-next a{margin:0 6px}
+@media(max-width:900px){.cs-wrap{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .sixty .stat{flex:1 1 100%}
+  .cs-split{flex-direction:column}
+  table.cs-res td:first-child{white-space:normal}
+}
+
+/* ---------- case study pages: print = Bill_Booking_Workflow.html ---------- */
+@media print{
+  body.case,body.case *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.case{font-family:'Trebuchet MS',Arial,sans-serif;font-size:10pt;line-height:1.35;color:#1a1a1a;background:#fff}
+  .case .back{display:none}
+  .case header{padding:0}
+  .case header h1{font:700 15pt/1.25 'Trebuchet MS',Arial,sans-serif;text-align:center;margin:0;letter-spacing:0;color:#1a1a1a}
+  .case header .tag{text-align:center;color:#555;margin:2pt auto 10pt;font-size:10pt;max-width:none}
+  .case h2{font:700 11pt/1.3 'Trebuchet MS',Arial,sans-serif;margin:0 0 4pt;color:#1a1a1a}
+  .cs-problem,.cs-panel{border:1px solid #bbb;border-radius:5pt;padding:7pt 9pt;margin:0 0 10pt;box-shadow:none;background:#fff;font-size:10pt;break-inside:avoid}
+  .cs-wrap{display:flex;gap:14pt}
+  .cs-flow{flex:1.25}.cs-side{flex:1}
+  .cs-box{border:1.3px solid #1a1a1a;border-radius:5pt;padding:6pt 8pt;background:#f4f6f8;color:#1a1a1a;font-size:10pt;line-height:1.35;box-shadow:none}
+  .cs-box b{font-size:10.5pt;color:#1a1a1a;margin:0}
+  .cs-box.stop{background:#fdecea;border-color:#b3261e}
+  .cs-box.ok{background:#e8f4ea;border-color:#2e7d32}
+  .cs-box.db{background:#e8eef9;border-color:#1f4e9c}
+  .cs-arrow{font-size:13pt;margin:3pt 0;color:#444}
+  .cs-split{gap:8pt}
+  .cs-n{width:15pt;height:15pt;font:8.5pt/15pt 'Trebuchet MS',Arial,sans-serif;background:#1a1a1a;color:#fff;margin-right:4pt}
+  table.cs-res{font-size:9pt}
+  table.cs-res td{border:1px solid #bbb;padding:3pt 5pt;color:#1a1a1a}
+  table.cs-res td:first-child{color:#1a1a1a}
+  .cs-pre{font:8.6pt/1.35 Consolas,monospace;background:#1e1e1e;color:#e8e8e8;padding:7pt;border:0;border-radius:4pt;margin:4pt 0}
+  .cs-panel ul{padding-left:13pt}
+  .cs-panel li{margin-bottom:2.5pt}
+  .cs-foot{display:block;margin-top:10pt;font-size:8.5pt;color:#555;text-align:center}
+  .cs-foot a{color:#555}
+  table.cs-res tr:first-child td{border-top:1px solid #bbb}
+  .cs-next{display:none}
+}

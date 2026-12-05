@@ -73,7 +73,7 @@
       <tr><td>QR total</td><td>Taxable + computed tax must equal the QR total, within ₹1. <a href="https://github.com/chandanpanda615-lab/automation/blob/main/netsuite-purchase-automation/0_Scripts/fill_tax_from_pdfs.py#L130-L136"><code>qr_gap()</code></a></td><td>The QR is read by code, not the AI, so a misread can't agree with it by accident. Swapped slabs that add up perfectly get caught here.</td></tr>
       <tr><td>Export</td><td>One failing row blocks the whole import file.</td><td>Half a batch in NetSuite is worse than none. Fix the row or accept it by name.</td></tr>
     </table></div>
-    <p>Tax type is derived, never typed: same state means CGST + SGST, different state means IGST. TDS under 194Q is 0.1% of taxable, and the bill amount is taxable + GST − TDS.</p>
+    <p>Tax type is derived, never typed: same state means CGST + SGST, different state means IGST. TDS on goods purchase is 0.1% of taxable, and the bill amount is taxable + GST − TDS.</p>
   </div>
 
   <div class="sechead" id="fifo">
@@ -185,7 +185,7 @@
 <text x="550.7" y="40.5" class="fl">far_own_recon.py</text>
 <text x="550.7" y="55.5" class="fn">455 lines</text>
 </a>
-<a href="https://github.com/chandanpanda615-lab/automation/blob/main/far-invoice-reconciliation/far_oracle_map.py" data-tip="far_oracle_map.py · 406 lines · asset lines to Oracle AP invoices"><rect x="371.4" y="245.8" width="153.3" height="156.4" rx="4" fill="#d95926"><title>far_oracle_map.py · 406 lines · asset lines to Oracle AP invoices</title></rect>
+<a href="https://github.com/chandanpanda615-lab/automation/blob/main/far-invoice-reconciliation/far_oracle_map.py" data-tip="far_oracle_map.py · 406 lines · asset lines to Oracle purchase invoices"><rect x="371.4" y="245.8" width="153.3" height="156.4" rx="4" fill="#d95926"><title>far_oracle_map.py · 406 lines · asset lines to Oracle purchase invoices</title></rect>
 <text x="377.4" y="261.8" class="fl">far_oracle_map.py</text>
 <text x="377.4" y="276.8" class="fn">406 lines</text>
 </a>

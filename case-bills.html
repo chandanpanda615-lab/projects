@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Bill Booking into NetSuite · Chandan Panda</title>
+<meta name="description" content="How about 150 purchase bills a day reach NetSuite in about 2 hours. AI reads each bill, and checks decide, not the AI.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Purchase Bill Booking into NetSuite · Chandan Panda">
+<meta property="og:description" content="How about 150 purchase bills a day reach NetSuite in about 2 hours. AI reads each bill, and checks decide, not the AI.">
+<meta property="og:url" content="https://chandanpanda615-lab.github.io/projects/case-bills.html">
+<meta property="og:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
+<meta name="theme-color" content="#0F766E">
+<link rel="canonical" href="https://chandanpanda615-lab.github.io/projects/case-bills.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F766E'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%23ffffff'%3ECP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>@page{size:A4;margin:12mm 14mm}</style>
+</head>
+<body class="case">
+<div class="wrap">
+  <header>
+    <p class="back"><a href="index.html#cases">← Back to the portfolio</a></p>
+    <h1>Purchase Bill Booking into NetSuite: How It Works</h1>
+    <div class="tag">B2B distributor (₹1,800+ Cr) · 10+ brands · 50+ hubs · Chandan Kumar Panda · no client data shown</div>
+    <div class="cta"><a href="pdf/Chandan_Panda_Case_3_Bill_Booking.pdf" download>Download 1-page PDF</a><a class="ghost" href="mailto:chandanpanda615@gmail.com?subject=CA%20Industrial%20Training">Email me</a></div>
+  </header>
+
+  <div class="cs-problem"><h2>Problem</h2><p>A ₹1,800+ Cr B2B distributor gets about 150 purchase bills a day, for 10+ brands across 50+ hubs. By hand, 50 bills took 8–10 hours. Each bill must be booked once, with the right GSTIN, amount and tax.</p></div>
+
+  <div class="cs-wrap">
+    <div class="cs-flow">
+      <h2>How I solved it</h2>
+      <div class="cs-box"><b><span class="cs-n">1</span>Scanned bills come in</b>Vendor invoices (PDF scans) from the hubs, every day.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">2</span>AI reads each bill</b>Invoice number, date, GSTIN, HSN, taxable value and GST are read into a table.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">3</span>Checks decide, not the AI</b>Each bill is matched with the GRN (goods received) and the invoice QR code: invoice number, GSTIN, amount, tax.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-split"><div class="cs-box stop"><b>Any difference</b>The bill stops. A person reviews it and fixes it.</div><div class="cs-box ok"><b>All checks pass</b>The bill goes into the NetSuite import file.</div></div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">4</span>Booked in NetSuite</b>The import file is loaded. NetSuite gives each bill its own number.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box db"><b><span class="cs-n">5</span>Every step saved in one database</b>Scan, data read, GRN and QR check, import file, NetSuite bill number and reco status, for every invoice.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">6</span>Daily reconciliation</b>Goods received vs bills booked. Any bill not booked goes on a chase list.</div>
+    </div>
+    <div class="cs-side">
+      <div class="cs-panel"><h2>Result</h2><table class="cs-res">
+      <tr><td>Before</td><td>50 bills took 8–10 hours, by hand</td></tr>
+      <tr><td>Now</td><td>~150 bills a day in about 2 hours</td></tr>
+      <tr><td>Found</td><td>34 unbooked bills, ₹95.8 lakh</td></tr>
+      <tr><td>Tested</td><td>96.2% right on 477 bills with an answer key (730 bills tested before go-live)</td></tr>
+      <tr><td>AI cost</td><td>about ₹0.29 a bill</td></tr>
+      </table></div>
+      <div class="cs-panel"><h2>Audit trail: one query, full history</h2>
+      <p>Each step has its own table: scan, AI read, QR, tax, import file, booked, NetSuite export, chase list. One query answers "which bills did we book that are not in NetSuite?"</p>
+      <pre class="cs-pre">SELECT b.invoice_no, b.marked_on
+FROM   booked b
+LEFT JOIN netsuite n
+       ON n.invoice_no = b.invoice_no
+WHERE  n.invoice_no IS NULL;</pre>
+      <p>The same database shows the full history of any one invoice: when it came in, what was read, which check it passed, and when it was booked. The month-end reco takes minutes, not hours.</p></div>
+      <div class="cs-panel"><h2>Rules I follow</h2><ul>
+      <li>A check decides, not the AI.</li>
+      <li>A person reviews every mismatch.</li>
+      <li>Nothing is booked twice: the database knows what is already in NetSuite.</li>
+      <li>Closed months are never touched.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <p class="cs-next"><a href="index.html#cases">← Back to the portfolio</a> · <a href="mailto:chandanpanda615@gmail.com">Email me</a> · <a href="pdf/Chandan_Kumar_Panda_Resume.pdf" download>Download resume (PDF)</a></p>
+  <p class="cs-foot">More work: <a href="https://chandanpanda615-lab.github.io/projects/">chandanpanda615-lab.github.io/projects</a></p>
+</div>
+</body>
+</html>

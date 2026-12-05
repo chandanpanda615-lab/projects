@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 Months of Books, Cleaned Up in 30 Days · Chandan Panda</title>
+<meta name="description" content="How we cleaned up 6 months of books in Zoho Books in 30 days: rules first, then the API, with an audit log.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6 Months of Books, Cleaned Up in 30 Days · Chandan Panda">
+<meta property="og:description" content="How we cleaned up 6 months of books in Zoho Books in 30 days: rules first, then the API, with an audit log.">
+<meta property="og:url" content="https://chandanpanda615-lab.github.io/projects/case-cleanup.html">
+<meta property="og:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
+<meta name="theme-color" content="#0F766E">
+<link rel="canonical" href="https://chandanpanda615-lab.github.io/projects/case-cleanup.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F766E'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%23ffffff'%3ECP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>@page{size:A4;margin:12mm 14mm}</style>
+</head>
+<body class="case">
+<div class="wrap">
+  <header>
+    <p class="back"><a href="index.html#cases">← Back to the portfolio</a></p>
+    <h1>6 Months of Books, Cleaned Up in 30 Days</h1>
+    <div class="tag">B2C health-scan startup · Zoho Books · team work, still going on · Chandan Kumar Panda · no client data shown</div>
+    <div class="cta"><a href="pdf/Chandan_Panda_Case_1_Book_Cleanup.pdf" download>Download 1-page PDF</a><a class="ghost" href="mailto:chandanpanda615@gmail.com?subject=CA%20Industrial%20Training">Email me</a></div>
+  </header>
+
+  <div class="cs-problem"><h2>Problem</h2><p>A health-scan startup had 6 months of books (April to September) to clean up in Zoho Books. Vendor bills, card spends and bank payments were missing. There was no handover, and Zoho Books was new to me. The team had 30 days.</p></div>
+
+  <div class="cs-wrap">
+    <div class="cs-flow">
+      <h2>How I solved it</h2>
+      <div class="cs-box"><b><span class="cs-n">1</span>Fix the rules first</b>Before booking anything, I set fixed booking rules, so the same case is always booked the same way.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">2</span>Book through the Zoho Books API</b>Code books the entries through the API, not by hand. This is faster and makes fewer errors.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">3</span>Match revenue to the scan month</b>Zoho Books, the customer report and GSTR-1 sales must agree. Payment-gateway settlements are checked too.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-split"><div class="cs-box stop"><b>Order cancelled or not complete</b>Revenue is reversed.</div><div class="cs-box ok"><b>Order complete</b>Revenue is booked in the month of the scan. Scans due later are booked as unearned revenue (AS 9).</div></div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">4</span>Book what is missing</b>167 missed vendor bills, 88 card spends as vendor advances, and 412 bank payments missing in Zoho Books.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box db"><b><span class="cs-n">5</span>Every API action goes into an audit log</b>Any entry can be traced back. 3,000+ entries are tied to their bank line by UTR reference.</div>
+      <div class="cs-arrow">▼</div>
+      <div class="cs-box"><b><span class="cs-n">6</span>Reconcile</b>Bank reconciliation for each month, April to September. 30+ vendor ledgers checked with invoices and TDS.</div>
+    </div>
+    <div class="cs-side">
+      <div class="cs-panel"><h2>Result</h2><table class="cs-res">
+      <tr><td>Time</td><td>6 months of books (Apr–Sep) in 30 days</td></tr>
+      <tr><td>Revenue</td><td>₹4.5 Cr moved to the scan month</td></tr>
+      <tr><td>Bank</td><td>412 missing payments posted. Bank reconciliation difference: 0</td></tr>
+      <tr><td>Vendors</td><td>167 bills and 88 card spends booked for 56 vendors. 30+ ledgers reconciled</td></tr>
+      <tr><td>Trail</td><td>3,000+ entries tied to their bank line (UTR)</td></tr>
+      </table></div>
+      <div class="cs-panel"><h2>Rules I follow</h2><ul>
+      <li>Fix the rule first, then book.</li>
+      <li>Code books the entry. The audit log records it.</li>
+      <li>Revenue goes to the month of the scan.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <p class="cs-next"><a href="index.html#cases">← Back to the portfolio</a> · <a href="mailto:chandanpanda615@gmail.com">Email me</a> · <a href="pdf/Chandan_Kumar_Panda_Resume.pdf" download>Download resume (PDF)</a></p>
+  <p class="cs-foot">More work: <a href="https://chandanpanda615-lab.github.io/projects/">chandanpanda615-lab.github.io/projects</a></p>
+</div>
+</body>
+</html>

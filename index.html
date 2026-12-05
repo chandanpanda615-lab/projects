@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chandan Panda · Automation for Accounts, Audit, Tax &amp; Finance</title>
-<meta name="description" content="CA Inter (both groups, first attempt) who builds and runs finance automation: purchase bills into NetSuite across 10+ brands, prepayment knock-off, ledgers and reconciliations, with live demos and public code.">
+<meta name="description" content="CA Final student who builds finance automation: a 30-day book clean-up, IFC testing end to end, and about 150 purchase bills a day into NetSuite. Case studies with 1-page PDFs.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chandan Panda · Automation for Accounts, Audit, Tax &amp; Finance">
-<meta property="og:description" content="Purchase bills into NetSuite across 10+ brands, 808/808 prepayments reconciled, live demos you can try.">
+<meta property="og:description" content="6 months of books cleaned up in 30 days. A ₹5.95 Cr difference found in IFC testing. About 150 purchase bills a day in 2 hours.">
 <meta property="og:url" content="https://chandanpanda615-lab.github.io/projects/">
 <meta property="og:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Chandan Panda, CA Inter. Finance automation portfolio: 10+ brands on a purchase-bill pipeline, 808 of 808 prepayments reconciled.">
+<meta property="og:image:alt" content="Chandan Panda, CA Final student. 30 days: 6 months of books cleaned up. ₹5.95 Cr revenue difference found in IFC testing. About 150 purchase bills a day.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chandan Panda · Automation for Accounts, Audit, Tax &amp; Finance">
-<meta name="twitter:description" content="10+ brands on a purchase-bill pipeline, 808 of 808 prepayments reconciled, and demos you can run in the browser.">
+<meta name="twitter:description" content="6 months of books cleaned up in 30 days. A ₹5.95 Cr difference found in IFC testing. About 150 purchase bills a day in 2 hours.">
 <meta name="twitter:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
 <meta name="author" content="Chandan Panda">
 <meta name="theme-color" content="#0F766E">
@@ -31,6 +31,7 @@
   <div class="in">
     <a class="mk" href="#top">CP <span>· Chandan Panda</span></a>
     <nav aria-label="Sections">
+      <a href="#cases">Case studies</a>
       <a href="#glance">Summary</a>
       <a href="#accounts">Accounts work</a>
       <a class="hide-sm" href="#work">Selected work</a>
@@ -48,15 +49,18 @@
     <h1>Chandan Panda</h1>
     <div class="tag"><b>AI &amp; Automation for Accounts, Audit, Tax &amp; Finance</b> · CA Inter, both groups, first attempt · CA Industrial Training from 16 Dec 2026</div>
 
-    <div class="stats">
-      <div class="stat"><span class="n">1 → 10+</span><span class="l">Brands on the booking pipeline</span></div>
-      <div class="stat"><span class="n">~150 / day</span><span class="l">Purchase bills booked in ~2 hours</span></div>
-      <div class="stat"><span class="n">808 / 808</span><span class="l">Prepayments reconciled</span></div>
-      <div class="stat"><span class="n">40+</span><span class="l">Tools built so far</span></div>
-    </div>
+    <section class="sixty" id="sixty" aria-labelledby="sixty-h">
+      <p class="sixty-h" id="sixty-h">The 60-second view</p>
+      <div class="stats">
+        <a class="stat" href="case-cleanup.html"><span class="n">30 days</span><span class="l">6 months of books cleaned up</span></a>
+        <a class="stat" href="case-ifc.html"><span class="n">₹5.95 Cr</span><span class="l">Revenue difference found in IFC testing</span></a>
+        <a class="stat" href="case-bills.html"><span class="n">~150 a day</span><span class="l">Purchase bills booked in about 2 hours</span></a>
+      </div>
+    </section>
   </header>
 
   <div class="cta">
+    <a href="pdf/Chandan_Kumar_Panda_Resume.pdf" download>Download resume (PDF)</a>
     <a href="mailto:chandanpanda615@gmail.com?subject=CA%20Industrial%20Training">Email me about industrial training</a>
     <a class="ghost" href="https://www.linkedin.com/in/chandan090903/">LinkedIn</a>
     <a class="ghost" href="proof.html">Run the demo</a>
@@ -70,6 +74,37 @@
     <p>The second half of the page is the part nobody pays me for. Experiments, mostly run from the terminal, mostly at night. A few became tools I use every day. Others taught me exactly where this technology falls over — which turned out to be worth more.</p>
     <div class="prove"><strong>Don't take my word for it.</strong> The code is public, cleaned of client data, in <a href="https://github.com/chandanpanda615-lab/automation">chandanpanda615-lab/automation</a>. And on <a href="proof.html">the proof page</a> you can run the booking gates and the prepayment knock-off yourself, on made-up invoices, and try to get a bad bill past them.</div>
     <div class="note"><strong>On confidentiality:</strong> Several tools were built for live audit engagements. Descriptions are deliberately generic — no client names, data, or proprietary code is published. Where a write-up needed a real figure to make sense, the figure is withheld and said to be withheld.</div>
+  </section>
+
+  <section id="cases">
+  <div class="sechead">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4h4M9 12h6M9 16h6"/></svg>
+    <h2>Case Studies</h2><span class="rule"></span>
+  </div>
+  <p class="sub">Three pieces of work, each as problem, how I solved it, and result. Each one has a 1-page PDF to download and share. No client names.</p>
+  <div class="grid g3">
+    <div class="card"><span class="num">C1</span>
+      <h3>6 months of books, cleaned up in 30 days<span class="badge b-wip">ongoing</span></h3>
+      <p><b>Problem.</b> A health-scan startup had 6 months of books with missing bills, card spends and bank payments. There was no handover.</p>
+      <p><b>How I solved it.</b> I fixed the rules first. Then I booked through the Zoho Books API with code, and every action went into an audit log.</p>
+      <p class="impact">⟶ ₹4.5 Cr revenue moved to the scan month. 412 missing bank payments posted. Bank reconciliation difference: 0.</p>
+      <div class="proof"><a href="case-cleanup.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_1_Book_Cleanup.pdf" download>Download 1-page PDF →</a></div>
+    </div>
+    <div class="card"><span class="num">C2</span>
+      <h3>IFC testing, end to end<span class="badge b-live">full cycle</span></h3>
+      <p><b>Problem.</b> A ₹550+ Cr manufacturer needed its internal controls tested across 8 processes.</p>
+      <p><b>How I solved it.</b> I did the full cycle: process notes, flowcharts, RCMs, test of design, test of operating effectiveness and the report draft.</p>
+      <p class="impact">⟶ Found a ₹5.95 Cr revenue difference between the Q1 lender report and the trial balance.</p>
+      <div class="proof"><a href="case-ifc.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_2_IFC_Testing.pdf" download>Download 1-page PDF →</a></div>
+    </div>
+    <div class="card"><span class="num">C3</span>
+      <h3>~150 purchase bills a day, checked before booking<span class="badge b-live">in use daily</span></h3>
+      <p><b>Problem.</b> A ₹1,800+ Cr distributor books bills for 10+ brands across 50+ hubs. By hand, 50 bills took 8–10 hours.</p>
+      <p><b>How I solved it.</b> AI reads each bill. Checks against the GRN and the invoice QR decide, not the AI. Any difference stops the bill for a person.</p>
+      <p class="impact">⟶ About 150 bills a day in about 2 hours. 34 unbooked bills found, worth ₹95.8 lakh.</p>
+      <div class="proof"><a href="case-bills.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_3_Bill_Booking.pdf" download>Download 1-page PDF →</a></div>
+    </div>
+  </div>
   </section>
 
   <div class="sechead" id="glance">
@@ -172,12 +207,12 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.8" width="16" height="18.4" rx="2"/><path d="M8 7.5h8M8 11.5h8M8 15.5h4.5"/></svg>
     <h2>Accounting Operations</h2><span class="rule"></span>
   </div>
-  <p class="sub">The day job. Purchase bills, prepayments, ledgers and assets in NetSuite, for a distribution business with hubs across three states. Brand, vendor, customer and hub names are withheld, and so are rupee amounts. Counts are real.</p>
+  <p class="sub">The day job. Purchase bills, prepayments, ledgers and assets in NetSuite, for a distribution business with hubs across three states. Brand, vendor, customer and hub names are withheld. Counts are real.</p>
   <div class="grid">
 
     <div class="card wide"><span class="num">A1</span>
       <h3>Purchase bills into NetSuite, from one brand to ten-plus<span class="badge b-live">in use daily</span></h3>
-      <p>Every day the hubs receive goods from FMCG brands and upload the supplier invoices. Each one has to become a purchase bill in NetSuite with the right GST split, TDS under 194Q, the right vendor for that hub and that brand, and the PDF attached. By hand that means open the PDF, read the tax table, type it, check it, attach it, next... fifty to ninety bills a day, always running a day or three behind.</p>
+      <p>Every day the hubs receive goods from FMCG brands and upload the supplier invoices. Each one has to become a purchase bill in NetSuite with the right GST split, TDS, the right vendor for that hub and that brand, and the PDF attached. By hand that means open the PDF, read the tax table, type it, check it, attach it, next... fifty to ninety bills a day, always running a day or three behind.</p>
       <p>The pipeline started in August with one brand across ten hubs. On 6 October the other team stopped keying the distribution brands and all of it moved onto the pipeline. By mid-November, 10+ brands and about 150 bills a day, run through a nine-step daily harness that can stop and resume at any step.</p>
 
       <p class="cap">How one bill gets through.</p>
@@ -228,16 +263,16 @@ STOPPED at step 'preflight' - read the message above, fix it, run me again.</pre
       <p>An answer key the model never sees, built only from bills where the portal figure and the QR total agree. On 8 October all 473 booked amounts that had a key matched it. Across 730 bills from all eight brands, Gemini's first read was right on 459, wrong on one, and 17 needed a person. The rest had no independent key, and I don't count what I can't check. The first batch after go-live, 130 bills, reconciled to NetSuite to the rupee.</p>
       <p>The mistake worth writing down. An AI agent ran the ledger script with a <code>--selftest</code> flag that didn't exist. The script ignored the flag and ran for real... 130 bills marked booked, PDFs moved, chase list trimmed. Reversed in the same minute, files regenerated byte-identical. Four scripts that change state are now off limits to agents. That's a rule, not a fix, and I know the difference.</p>
 
-      <p class="impact">⟶ One brand to eight. Reading a PDF costs roughly 30 to 45 paise.</p>
+      <p class="impact">⟶ One brand to 10+ brands across 50+ hubs. About 150 bills a day, at about ₹0.29 of AI cost per bill.</p>
       <div class="scope"><strong>Honest scope.</strong> There is still a person in the middle. REVIEW rows, image-only invoices and wrong links get typed or chased by hand, and the NetSuite import is manual on purpose. The pipeline does the reading, checking and paperwork. It does not decide anything it can't prove.</div>
-      <div class="proof"><a href="proof.html#gates">Try the gates →</a><a href="https://github.com/chandanpanda615-lab/automation/tree/main/netsuite-purchase-automation">Read the code →</a></div>
+      <div class="proof"><a href="case-bills.html">See the 1-page workflow →</a><a href="proof.html#gates">Try the gates →</a><a href="https://github.com/chandanpanda615-lab/automation/tree/main/netsuite-purchase-automation">Read the code →</a></div>
       <div class="stack"><span>Python</span><span>pandas</span><span>openpyxl</span><span>PyMuPDF</span><span>zxing-cpp</span><span>Gemini 2.5 Flash</span><span>SQLite</span><span>Playwright</span><span>NetSuite</span></div>
     </div>
 
     <div class="card wide"><span class="num">A2</span>
       <h3>Vendor prepayments, applied by a bot, oldest bill first<span class="badge b-live">in use</span></h3>
       <p>Advances paid to distributors have to be knocked off against their open bills in NetSuite, oldest first. NetSuite won't take this by CSV import and SOAP is on its way out, so the only door left was the screen itself. About six to seven hours of clicking per batch.</p>
-      <p>So a Playwright bot works the Apply screen on the AP login. Dry run by default, which does everything except Save. Live mode asks for YES, saves each row on its own, writes the application number back to the Excel, and a re-run skips what's done.</p>
+      <p>So a Playwright bot works the Apply screen on the purchase accounting login. Dry run by default, which does everything except Save. Live mode asks for YES, saves each row on its own, writes the application number back to the Excel, and a re-run skips what's done.</p>
       <p>My first plan missed two business rules... a prepayment is tied to a bill by reference number, not only vendor and date, and FIFO runs per hub, not per vendor, because one vendor spans ten hubs. One more I found the hard way: the screen shows 100 bills a page, so a vendor with 150 open bills had its oldest on page two, where the bot couldn't see it. It now works out the page and switches. If it still can't keep FIFO, it skips the prepayment instead of applying it out of order.</p>
       <p class="impact">⟶ September: 808 prepayments across five brands, reconciled 808 of 808 to the NetSuite export with zero variance. FIFO re-checked read-only on 39 vendors, no failures.</p>
       <div class="scope"><strong>Honest scope.</strong> When the period was locked mid-run, 54 rows stopped with "header not set". That's the bot refusing, which is what it should do. Prepayments sitting on old vendor codes still need moving by hand; a bot shouldn't change master data.</div>
@@ -266,7 +301,7 @@ STOPPED at step 'preflight' - read the message above, fix it, run me again.</pre
 
     <div class="card"><span class="num">A5</span>
       <h3>Fixed asset register, proved row by row<span class="badge b-live">delivered</span></h3>
-      <p>208 asset additions, each to be tied to an AP invoice, its PDF and the serial numbers in the IT register. The invoices came out of Oracle Fusion by driving a browser, because the REST API rejected the SSO session.</p>
+      <p>208 asset additions, each to be tied to a purchase invoice, its PDF and the serial numbers in the IT register. The invoices came out of Oracle Fusion by driving a browser, because the REST API rejected the SSO session.</p>
       <p class="impact">⟶ 194 rows clean, 14 doubtful with a reason each, tie-out passed. 691 of 713 IT register rows linked; each of the 22 left has a reason.</p>
       <div class="proof"><a href="https://github.com/chandanpanda615-lab/automation/tree/main/far-invoice-reconciliation">Read the code →</a></div>
       <div class="stack"><span>Python</span><span>PyMuPDF</span><span>Gemini</span><span>Playwright</span></div>
@@ -284,9 +319,9 @@ STOPPED at step 'preflight' - read the message above, fix it, run me again.</pre
 
   <div class="sechead" id="newest">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
-    <h2>Newest Work · Oct–Nov 2026</h2><span class="rule"></span>
+    <h2>Newest Work · Oct–Dec 2026</h2><span class="rule"></span>
   </div>
-  <p class="sub">Three projects from the last six weeks. Names and amounts withheld; counts are real.</p>
+  <p class="sub">Three recent projects. Names and amounts withheld; counts are real.</p>
   <div class="grid">
     <div class="card">
       <h3>Vendor agreements, read and mapped<span class="badge b-live">done</span></h3>
@@ -668,12 +703,13 @@ STOPPED at step 'preflight' - read the message above, fix it, run me again.</pre
     </div>
     <ul>
       <li><strong>Real-world data resilience</strong> — merged cells, multi-format files, regional scripts, phone-camera scans, broken government PDFs.</li>
-      <li><strong>Accounting rules as code</strong>: GST slabs, IGST against CGST and SGST from the GSTIN state, TDS under 194Q, posting periods, FIFO knock-off, a ledger that refuses to book the same bill twice.</li>
+      <li><strong>Accounting rules as code</strong>: GST slabs, IGST against CGST and SGST from the GSTIN state, TDS, posting periods, FIFO knock-off, a ledger that refuses to book the same bill twice.</li>
       <li><strong>Domain logic as code</strong> — CEAVOP assertions, ICAI standards, GST matching rules, statutory citations.</li>
       <li><strong>Modern AI engineering</strong> — RAG pipelines, MCP connectors, reusable Claude Skills, local open-weight models, vision &amp; embedding models.</li>
       <li><strong>End-to-end delivery</strong> — from raw PDF/Excel input to Excel reports, HTML dashboards, decks &amp; alerts.</li>
       <li><strong>Verification as a habit</strong> — extractions tied back to control totals, scrape counts checked, wrong answers traced to the source that caused them. An automated number nobody checked is worse than no number at all.</li>
     </ul>
+    <p class="story-close"><strong>On AI.</strong> Knowing how to use AI is a good starting point and saves time. Knowing how it works inside is the real leverage... and I am working on that part now.</p>
   </section>
 
   <footer>
