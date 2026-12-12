@@ -140,6 +140,20 @@
       <div class="proof"><a href="case-bills.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_3_Bill_Booking.pdf" download>Download 1-page PDF →</a></div>
       </div>
     </article>
+    <article class="case-card c-green">
+      <div class="cc-top">
+        <span class="cc-k">Case 4 · CPU OCR benchmark</span><span class="badge b-live">400 invoices</span>
+        <p class="cc-n">98.8%</p>
+        <p class="cc-l">Exact match at ≥ 1,200 px · $0 GPU</p>
+        <h3>OCRia-nano-1.5 vs RapidOCR on 1,603 real GST invoice pages</h3>
+      </div>
+      <div class="cc-body">
+      <p><b>Problem.</b> Can a 55 MB CPU-only OCR model handle messy Indian B2B scans without paid GPUs or Vision LLMs?</p>
+      <p><b>How I solved it.</b> Benchmarked 400 ERP-matched invoices on an Apple M2 CPU with a 48 ms resolution gate, GST QR rescue, and smart rotation fallback.</p>
+      <p class="impact">⟶ 3.0× faster than RapidOCR with HTML tables. One 150–200 DPI gate catches ~74% of all OCR failures upfront.</p>
+      <div class="proof"><a href="case-ocria.html">Open interactive dashboard →</a><a href="https://github.com/chandanpanda615-lab/projects/blob/main/projects/ocria-nano-invoice-benchmark/pipeline.py">Read the code →</a></div>
+      </div>
+    </article>
   </div>
   </section>
 
