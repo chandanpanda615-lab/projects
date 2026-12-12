@@ -28,6 +28,7 @@ marked *in progress*.
 | 1 | **6 months of books, cleaned up in 30 days** | Health-scan startup, Apr–Sep books in Zoho Books, no handover | ₹4.5 Cr revenue moved to the scan month; 412 missing bank payments posted; bank reconciliation difference 0 | [Page](https://chandanpanda615-lab.github.io/projects/case-cleanup.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_1_Book_Cleanup.pdf) |
 | 2 | **IFC testing, end to end** | ₹550+ Cr manufacturer, 8 processes, full cycle from process notes to report draft | ₹5.95 Cr revenue difference found between the Q1 lender report and the trial balance | [Page](https://chandanpanda615-lab.github.io/projects/case-ifc.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_2_IFC_Testing.pdf) |
 | 3 | **Purchase bill booking into NetSuite** | ₹1,800+ Cr distributor, 10+ brands, 50+ hubs; by hand, 50 bills took 8–10 hours | ~150 bills a day in about 2 hours; 34 unbooked bills found (₹95.8 lakh) | [Page](https://chandanpanda615-lab.github.io/projects/case-bills.html) · [PDF](https://chandanpanda615-lab.github.io/projects/pdf/Chandan_Panda_Case_3_Bill_Booking.pdf) |
+| 4 | **OCRia-nano-1.5 CPU OCR benchmark (400 invoices)** | Evaluate a 55 MB CPU OCR pipeline vs RapidOCR on 1,603 real B2B GST invoice pages ($0 GPU) | 98.8% exact invoice nos on `≥1,200 px` scans (3x faster than RapidOCR); 150–200 DPI gate cuts ~74% of errors | [Case Study](./projects/ocria-nano-invoice-benchmark/README.md) · [Code](./projects/ocria-nano-invoice-benchmark/pipeline.py) |
 
 ## 📒 Accounting Operations (the day job)
 
@@ -64,6 +65,7 @@ Brand, vendor, customer and hub names are withheld. Counts are real.
 - **Oracle Fusion Attachment Downloader** — invoice PDFs when the API refuses SSO (Python · Playwright)
 - **Portal PDF Recovery** — late-uploaded invoice PDFs fetched from the distribution portal (Python · REST API)
 - **TDS Master vs Income-tax Act 2025** — NetSuite TDS list checked row by row against the new Act (Excel · tax law)
+- [**OCRia-nano-1.5 Invoice OCR Benchmark (Case Study)**](./projects/ocria-nano-invoice-benchmark/README.md) — 400-invoice (1,603-page) CPU benchmark vs RapidOCR with resolution gate, QR rescue & smart rotation (Python · LiteParse · ONNX · zxing-cpp)
 - **AI Work-Journal Generator** — rough notes → structured HTML/PDF work log (Python · Gemini)
 - **Smart Prompt Builder (RTDCFF Skill)** — enforces structured prompting (Claude Skills)
 - **Leave Reconciliation Script** — HR system vs physical register (Python · pandas)
