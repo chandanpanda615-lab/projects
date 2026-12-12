@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCRia-nano-1.5 CPU OCR Benchmark (400 Invoices) · Chandan Panda</title>
+<meta name="description" content="Benchmarking a 55 MB CPU-only OCR model on 400 real-world B2B GST invoices (1,603 pages) against ERP ground truth. 98.8% accuracy at >=1,200 px, 3x faster than RapidOCR, $0 GPU.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OCRia-nano-1.5 CPU OCR Benchmark (400 Invoices) · Chandan Panda">
+<meta property="og:description" content="400 real B2B invoices (1,603 pages) on Apple M2 CPU: 98.8% exact accuracy at >=1,200 px, 3x faster than RapidOCR, $0 GPU cost.">
+<meta property="og:url" content="https://chandanpanda615-lab.github.io/projects/case-ocria.html">
+<meta property="og:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
+<meta name="theme-color" content="#FFFDF8">
+<link rel="canonical" href="https://chandanpanda615-lab.github.io/projects/case-ocria.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23C2410C'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%23ffffff'%3ECP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root {
+    --bg: #FFFDF8;
+    --surface: #FFFFFF;
+    --surface-warm: #FAF6EE;
+    --ink: #1C1917;
+    --muted: #57534E;
+    --border: #E7E0D5;
+    --accent: #C2410C;
+    --accent-soft: #FFEDD5;
+    --green: #15803D;
+    --green-soft: #DCFCE7;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --red: #B91C1C;
+    --red-soft: #FEE2E2;
+    --blue: #1D4ED8;
+    --blue-soft: #DBEAFE;
+  }
+  body.dash {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    margin: 0;
+    line-height: 1.55;
+  }
+  .dash-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+  }
+  .dash-back {
+    font-size: 13px;
+    margin: 0 0 18px;
+  }
+  .dash-back a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dash-back a:hover { color: var(--accent); }
+  .dash-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .dash-hero h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.12;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .dash-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 780px;
+    margin: 0 0 20px;
+  }
+  .dash-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .pill.accent { background: var(--accent-soft); border-color: #FDBA74; color: #9A3412; font-weight: 600; }
+  .pill.green { background: var(--green-soft); border-color: #86EFAC; color: #166534; font-weight: 600; }
+
+  .dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    background: var(--ink);
+    color: #fff;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { background: var(--accent); transform: translateY(-1px); }
+  .btn.ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-warm); }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .kpi.g::before { background: var(--green); }
+  .kpi.b::before { background: var(--blue); }
+  .kpi.a::before { background: var(--amber); }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .kpi-val {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .kpi-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Dashboard Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 860px) {
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .grid-2 .card, .grid-2-eq .card { margin-bottom: 0; }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 20px;
+    margin: 0 0 3px;
+    color: var(--ink);
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Interactive Tabs */
+  .tabs {
+    display: inline-flex;
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* Horizontal Bar Chart */
+  .bar-list { display: flex; flex-direction: column; gap: 13px; }
+  .bar-row { display: grid; grid-template-columns: 145px 1fr 64px; align-items: center; gap: 12px; }
+  @media (max-width: 520px) { .bar-row { grid-template-columns: 115px 1fr 54px; gap: 8px; } }
+  .bar-lbl { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+  .bar-lbl small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .bar-track {
+    height: 26px;
+    background: var(--surface-warm);
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #EFEAE0;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .bar-fill.red { background: linear-gradient(90deg, #DC2626, #B91C1C); }
+  .bar-fill.amber { background: linear-gradient(90deg, #D97706, #B45309); }
+  .bar-fill.green { background: linear-gradient(90deg, #16A34A, #15803D); }
+  .bar-fill.blue { background: linear-gradient(90deg, #2563EB, #1D4ED8); }
+  .bar-fill.accent { background: linear-gradient(90deg, #EA580C, #C2410C); }
+  .bar-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--ink);
+  }
+  .cutoff-note {
+    margin-top: 16px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    background: var(--green-soft);
+    border: 1px solid #86EFAC;
+    font-size: 12.8px;
+    color: #14532D;
+  }
+
+  /* Speed Compare */
+  .vs-box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .vs-item {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+  }
+  .vs-item.winner {
+    background: #FFF7ED;
+    border-color: #FDBA74;
+  }
+  .vs-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .vs-name { font-weight: 700; font-size: 14.5px; }
+  .vs-time { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; color: var(--accent); }
+  .vs-item:not(.winner) .vs-time { color: var(--muted); }
+  .vs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mini-tag {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .mini-tag.ok { background: var(--green-soft); border-color: #86EFAC; color: #166534; }
+
+  /* Waterfall Bar */
+  .waterfall-bar {
+    display: flex;
+    height: 36px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 12px 0 16px;
+  }
+  .wf-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .wf-legend {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) { .wf-legend { grid-template-columns: 1fr; } }
+  .wf-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Clean Table */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  table.data td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #F0EBE1;
+    font-variant-numeric: tabular-nums;
+  }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data td.num, table.data th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.hi { background: var(--green-soft); color: #166534; }
+  .badge.md { background: var(--amber-soft); color: #92400E; }
+  .badge.lo { background: var(--red-soft); color: #991B1B; }
+
+  /* Pipeline Flow */
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) { .pipe { grid-template-columns: 1fr; } }
+  .pipe-step {
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+  }
+  .pipe-step.ok { background: #F0FDF4; border-color: #86EFAC; }
+  .pipe-step.warn { background: #FFF7ED; border-color: #FDBA74; }
+  .pipe-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .pipe-step.ok .pipe-num { background: var(--green); }
+  .pipe-step.warn .pipe-num { background: var(--accent); }
+  .pipe-step h3 { font-size: 13.5px; margin: 0 0 4px; color: var(--ink); }
+  .pipe-step p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+  .pipe-ms {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Lessons */
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 720px) { .lesson-grid { grid-template-columns: 1fr; } }
+  .lesson {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+  }
+  .lesson b { display: block; font-size: 13.5px; margin-bottom: 4px; color: var(--ink); }
+  .lesson p { margin: 0; font-size: 12.8px; color: var(--muted); }
+
+  .dash-foot {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dash-foot a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .dash-foot a:hover { color: var(--accent); }
+</style>
+</head>
+<body class="dash">
+<div class="dash-wrap">
+  <p class="dash-back"><a href="index.html#cases">← Back to portfolio</a></p>
+
+  <header class="dash-hero">
+    <p class="dash-kicker">Case Study 4 · CPU OCR Benchmark Dashboard</p>
+    <h1>OCRia-nano-1.5 on 400 Real B2B GST Invoices</h1>
+    <p class="dash-sub">
+      Can a tiny 55 MB CPU-only OCR model replace heavy GPU Vision-Language Models for Indian B2B purchase invoices?
+      We tested <strong>400 real ERP-matched invoices (1,603 pages, 455 MB)</strong> on an Apple M2 CPU at <strong>$0 GPU cost</strong>
+      and discovered a single 48 ms resolution gate that predicts 74% of all OCR failures.
+    </p>
+    <div class="dash-meta">
+      <span class="pill accent">Apple M2 · 8-Core CPU</span>
+      <span class="pill green">$0 GPU / API Cost</span>
+      <span class="pill">400 Invoices · 1,603 Pages</span>
+      <span class="pill">ERP Ground Truth</span>
+      <span class="pill">No Client Data Shown</span>
+    </div>
+    <div class="dash-actions">
+      <a class="btn" href="https://github.com/chandanpanda615-lab/projects/blob/main/projects/ocria-nano-invoice-benchmark/pipeline.py">View pipeline.py on GitHub</a>
+      <a class="btn ghost" href="https://github.com/chandanpanda615-lab/projects/tree/main/projects/ocria-nano-invoice-benchmark">Read Markdown Report</a>
+      <a class="btn ghost" href="mailto:chandanpanda615@gmail.com?subject=OCR%20Benchmark%20Case%20Study">Email me</a>
+    </div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid" aria-label="Headline metrics">
+    <div class="kpi">
+      <div class="kpi-label">Dataset Tested</div>
+      <div class="kpi-val">400</div>
+      <div class="kpi-sub">1,603 pages · 455 MB · 0 crashes</div>
+    </div>
+    <div class="kpi g">
+      <div class="kpi-label">Accuracy (≥ 1,200 px)</div>
+      <div class="kpi-val">98.8%</div>
+      <div class="kpi-sub">253 / 256 exact Invoice Nos (w/ QR)</div>
+    </div>
+    <div class="kpi b">
+      <div class="kpi-label">CPU Speed vs RapidOCR</div>
+      <div class="kpi-val">3.0×</div>
+      <div class="kpi-sub">1.18 s/page vs 3.48 s/page + HTML tables</div>
+    </div>
+    <div class="kpi a">
+      <div class="kpi-label">Preventable Errors</div>
+      <div class="kpi-val">~74%</div>
+      <div class="kpi-sub">Caught upfront by 48 ms resolution gate</div>
+    </div>
+  </section>
+
+  <!-- ROW 1: INTERACTIVE RESOLUTION CHART + HEAD-TO-HEAD -->
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Resolution Cutoff Discovery (300-Invoice Validation)</h2>
+          <p class="card-desc">Accuracy by short-side pixel resolution across 267 scanned PDFs &amp; images</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Metric selector">
+          <button class="tab active" data-metric="doc" type="button">Invoice No</button>
+          <button class="tab" data-metric="gstin" type="button">Vendor GSTIN</button>
+          <button class="tab" data-metric="net" type="button">Invoice Total</button>
+        </div>
+      </div>
+
+      <div class="bar-list" id="resChart"></div>
+
+      <div class="cutoff-note">
+        <strong>Key threshold:</strong> Enforce <strong>150–200 DPI (≥ 1,200 px short side)</strong> at upload time.
+        Above 1,200 px (+ digital PDFs = 85% of volume), accuracy hits <strong>98.8%</strong> with QR rescue.
+        Below 1,200 px (15% of volume), <strong>14 of 19 total misses</strong> occurred.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>OCRia-nano-1.5 vs. RapidOCR</h2>
+          <p class="card-desc">Head-to-head on 12 identical invoices (42 pages, Apple M2 CPU)</p>
+        </div>
+      </div>
+
+      <div class="vs-box">
+        <div class="vs-item winner">
+          <div class="vs-top">
+            <span class="vs-name">OCRia-nano-1.5 (LiteParse)</span>
+            <span class="vs-time">49.6 s</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill accent" style="width: 34%;">1.18 s/page</div>
+          </div>
+          <div class="vs-tags">
+            <span class="mini-tag ok">11 / 12 Invoice No</span>
+            <span class="mini-tag ok">HTML Tables (11/12)</span>
+            <span class="mini-tag">Free &lt; $2M rev</span>
+          </div>
+        </div>
+
+        <div class="vs-item">
+          <div class="vs-top">
+            <span class="vs-name">RapidOCR (PP-OCRv6_small)</span>
+            <span class="vs-time">146.3 s</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill blue" style="width: 100%;">3.48 s/page (3.0× slower)</div>
+          </div>
+          <div class="vs-tags">
+            <span class="mini-tag">10 / 12 Invoice No</span>
+            <span class="mini-tag">Flat text lines only</span>
+            <span class="mini-tag ok">Apache-2.0 (no cap)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ROW 2: FILE TYPE BREAKDOWN + STAGE TIMING WATERFALL -->
+  <div class="grid-2-eq">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Accuracy by File Type (300 Invoices)</h2>
+          <p class="card-desc">Joined against ERP-booked purchase register by exact attached filename</p>
+        </div>
+      </div>
+
+      <table class="data">
+        <thead>
+          <tr>
+            <th>File Type</th>
+            <th class="num">Files</th>
+            <th class="num">Pages</th>
+            <th class="num">Invoice No</th>
+            <th class="num">GSTIN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Digital PDF</strong> (native text)</td>
+            <td class="num">33</td>
+            <td class="num">188</td>
+            <td class="num"><span class="badge hi">100.0%</span></td>
+            <td class="num">100.0%</td>
+          </tr>
+          <tr>
+            <td><strong>Scanned PDF</strong> (image-only)</td>
+            <td class="num">217</td>
+            <td class="num">978</td>
+            <td class="num"><span class="badge hi">97.2%</span></td>
+            <td class="num">93.1%</td>
+          </tr>
+          <tr>
+            <td><strong>JPEG</strong> (+ QR rescue)</td>
+            <td class="num">35</td>
+            <td class="num">35</td>
+            <td class="num"><span class="badge hi">97.1%</span></td>
+            <td class="num">100.0%</td>
+          </tr>
+          <tr>
+            <td><strong>PNG</strong> (mostly &lt;800 px)</td>
+            <td class="num">15</td>
+            <td class="num">15</td>
+            <td class="num"><span class="badge lo">33.3%</span></td>
+            <td class="num">53.3%</td>
+          </tr>
+          <tr>
+            <td><strong>All 300 Combined</strong></td>
+            <td class="num"><strong>300</strong></td>
+            <td class="num"><strong>1,216</strong></td>
+            <td class="num"><span class="badge hi">94.3%</span></td>
+            <td class="num"><strong>92.7%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>End-to-End Stage Timing (15 Invoices · 32 Pages)</h2>
+          <p class="card-desc">Measured from scratch: <strong>35.45 s total</strong> (25.4 invoices/min on M2 CPU)</p>
+        </div>
+      </div>
+
+      <div class="waterfall-bar" title="Stage share of 35.45s total wall time">
+        <div class="wf-seg" style="width: 5.4%; background: #2563EB;" title="Download: 1.91s"></div>
+        <div class="wf-seg" style="width: 2.0%; background: #16A34A;" title="Quality Gate: 0.72s"></div>
+        <div class="wf-seg" style="width: 2.0%; background: #D97706;" title="QR Decode: 0.70s"></div>
+        <div class="wf-seg" style="width: 90.6%; background: #C2410C;">OCRia-nano-1.5 + Rotation · 32.10s (90.6%)</div>
+      </div>
+
+      <div class="wf-legend">
+        <div class="wf-item"><span class="dot" style="background:#2563EB"></span><span><strong>S3 Download (10t):</strong> 1.91s (127 ms/file)</span></div>
+        <div class="wf-item"><span class="dot" style="background:#16A34A"></span><span><strong>Res + DPI + Blur:</strong> 0.72s (48 ms/file)</span></div>
+        <div class="wf-item"><span class="dot" style="background:#D97706"></span><span><strong>GST QR Decode:</strong> 0.70s (47 ms/file)</span></div>
+        <div class="wf-item"><span class="dot" style="background:#C2410C"></span><span><strong>OCR + Rot (3w):</strong> 32.10s (2.14 s/file)</span></div>
+      </div>
+
+      <p style="font-size:12.5px; color:var(--muted); margin:16px 0 0;">
+        <strong>Takeaway:</strong> All quality checks, blur detection, EXIF fixes, QR decoding, and rotation checks combined add
+        <strong>under 15 seconds per 100 invoices</strong> (~4% overhead).
+      </p>
+    </section>
+  </div>
+
+  <!-- 3-TIER PIPELINE -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Recommended 3-Tier Production Pipeline</h2>
+        <p class="card-desc">Route 85–90% of bills through $0 CPU layers; reserve paid VLMs strictly for the ~5–10% that fail validation</p>
+      </div>
+    </div>
+
+    <div class="pipe">
+      <div class="pipe-step">
+        <span class="pipe-num">1</span>
+        <h3>Pre-OCR Gate</h3>
+        <p>EXIF transpose, check short-side pixels &amp; PDF DPI. Reject <code>&lt; 500 px</code> thumbnails upfront.</p>
+        <span class="pipe-ms">~48 ms / file</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">2</span>
+        <h3>GST QR Bonus</h3>
+        <p>Decode top-right signed JWT QR via <code>zxing-cpp</code>. 100% exact on crisp ~300 DPI scans &amp; digital PDFs.</p>
+        <span class="pipe-ms">~47 ms / file</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">3</span>
+        <h3>CPU OCR + Tables</h3>
+        <p>Run <code>OCRia-nano-1.5</code> (or RapidOCR if &gt;$2M rev) for Markdown + HTML line-item tables.</p>
+        <span class="pipe-ms">~1.2 s / page</span>
+      </div>
+      <div class="pipe-step warn">
+        <span class="pipe-num">4</span>
+        <h3>Smart Rotation</h3>
+        <p>Trigger <code>rapid-orientation</code> <em>only</em> if image OCR returns <code>&lt; 100</code> chars. Rotate &amp; re-run.</p>
+        <span class="pipe-ms">~14 ms (fallback)</span>
+      </div>
+      <div class="pipe-step ok">
+        <span class="pipe-num">5</span>
+        <h3>Validate or Escalate</h3>
+        <p>Check GSTIN + Invoice No + math. Pass ~90–95% at $0; send only ~5–10% fails to a VLM.</p>
+        <span class="pipe-ms">~95% VLM cost cut</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY ENGINEERING LESSONS -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>4 Field Lessons That Saved Hours</h2>
+        <p class="card-desc">Practical failure modes uncovered only by testing 400 real invoices end to end</p>
+      </div>
+    </div>
+
+    <div class="lesson-grid">
+      <div class="lesson">
+        <b>1. Never blindly rotate before OCR</b>
+        <p><code>rapid-orientation</code> flagged 30 normal portrait PDFs as 90°/270° due to dense vertical tables. Running it only as a fallback when OCR returns &lt;100 chars prevented false rotations and recovered real sideways scans.</p>
+      </div>
+      <div class="lesson">
+        <b>2. Two QR codes on Indian B2B invoices</b>
+        <p>The bottom-left E-Way Bill QR decodes easily (~30 chars) but holds no Invoice No. The top-right GST JWT QR (~800 chars, ~100×100 dots) requires ~250–300 DPI or a digital PDF to decode.</p>
+      </div>
+      <div class="lesson">
+        <b>3. OCR beat the manual CSV twice</b>
+        <p>On two electronics invoices where OCR disagreed with the upload CSV by one character (<code>C</code> vs <code>B</code>), visual inspection proved OCRia-nano-1.5 was right and the manual upload log had a typo.</p>
+      </div>
+      <div class="lesson">
+        <b>4. Check the commercial license threshold</b>
+        <p>OCRia-nano-1.5 is free only under <strong>$2M annual revenue and $2M total funding</strong> (~₹18.45 Cr). Larger enterprises should license it commercially or swap Step 3 to Apache-2.0 RapidOCR / PaddleOCR.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="dash-foot">
+    <div><a href="index.html#cases">← Back to portfolio</a> · <a href="https://github.com/chandanpanda615-lab/projects/tree/main/projects/ocria-nano-invoice-benchmark">GitHub folder</a></div>
+    <div>Chandan Kumar Panda · AI &amp; Automation for Accounts, Audit &amp; Tax</div>
+  </footer>
+</div>
+
+<script>
+const BUCKETS = [
+  { label: "< 500 px", sub: "n=5 · junk/thumb", doc: 0.0, gstin: 0.0, net: 0.0, raw: { doc: "0/5", gstin: "0/5", net: "0/5" } },
+  { label: "500 – 799 px", sub: "n=16 · ~72 DPI", doc: 68.8, gstin: 62.5, net: 81.2, raw: { doc: "11/16", gstin: "10/16", net: "13/16" } },
+  { label: "800 – 1,199 px", sub: "n=23 · ~110 DPI", doc: 82.6, gstin: 73.9, net: 73.9, raw: { doc: "19/23", gstin: "17/23", net: "17/23" } },
+  { label: "1,200 – 1,799 px", sub: "n=135 · 150–200 DPI", doc: 98.5, gstin: 96.3, net: 83.0, raw: { doc: "133/135", gstin: "130/135", net: "112/135" } },
+  { label: "≥ 1,800 px", sub: "n=88 · 250–300 DPI", doc: 96.6, gstin: 100.0, net: 98.9, raw: { doc: "85/88", gstin: "88/88", net: "87/88" } }
+];
+
+function colorFor(pct) {
+  if (pct >= 95) return "green";
+  if (pct >= 75) return "amber";
+  return "red";
+}
+
+function renderChart(metric) {
+  const el = document.getElementById("resChart");
+  el.innerHTML = BUCKETS.map(b => {
+    const val = b[metric];
+    const cls = colorFor(val);
+    const w = Math.max(val, 2);
+    return `
+      <div class="bar-row">
+        <div class="bar-lbl">${b.label}<small>${b.sub}</small></div>
+        <div class="bar-track">
+          <div class="bar-fill ${cls}" style="width:${w}%">${val >= 20 ? b.raw[metric] : ""}</div>
+        </div>
+        <div class="bar-val">${val.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderChart(btn.dataset.metric);
+  });
+});
+
+renderChart("doc");
+</script>
+</body>
+</html>
