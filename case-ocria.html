@@ -197,6 +197,8 @@
     padding: 22px 24px;
     margin-bottom: 20px;
   }
+  body.dash .card:hover { transform: none; box-shadow: var(--shadow); border-color: var(--border); }
+  body.dash .card h3 { padding-right: 0; }
   .grid-2 .card, .grid-2-eq .card { margin-bottom: 0; }
   .card-head {
     display: flex;
@@ -364,7 +366,8 @@
   }
   .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
 
-  /* Clean Table */
+  /* Clean Table — override theme.css .card .num absolute positioning */
+  .table-scroll { overflow-x: auto; }
   table.data {
     width: 100%;
     border-collapse: collapse;
@@ -376,70 +379,101 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--muted);
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-bottom: 2px solid var(--border);
+    vertical-align: bottom;
   }
   table.data td {
-    padding: 9px 10px;
+    padding: 10px 10px;
     border-bottom: 1px solid #F0EBE1;
     font-variant-numeric: tabular-nums;
+    vertical-align: top;
   }
   table.data tr:last-child td { border-bottom: none; }
-  table.data td.num, table.data th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
-  .badge {
+  body.dash .card table.data td.num,
+  body.dash .card table.data th.num {
+    position: static;
+    top: auto;
+    right: auto;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  body.dash .card table.data th.num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  body.dash table.data .badge {
     display: inline-block;
-    padding: 2px 7px;
+    margin-left: 0;
+    padding: 3px 7px;
     border-radius: 5px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
   }
-  .badge.hi { background: var(--green-soft); color: #166534; }
-  .badge.md { background: var(--amber-soft); color: #92400E; }
-  .badge.lo { background: var(--red-soft); color: #991B1B; }
+  body.dash table.data .badge.hi { background: var(--green-soft); color: #166534; border: 1px solid #BBF7D0; }
+  body.dash table.data .badge.md { background: var(--amber-soft); color: #92400E; border: 1px solid #FDE68A; }
+  body.dash table.data .badge.lo { background: var(--red-soft); color: #991B1B; border: 1px solid #FECACA; }
+  body.dash table.data .badge.bl { background: var(--blue-soft); color: #1E40AF; border: 1px solid #BFDBFE; }
 
   /* Pipeline Flow */
   .pipe {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+    gap: 12px;
     align-items: stretch;
   }
-  @media (max-width: 860px) { .pipe { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .pipe { grid-template-columns: 1fr; } }
   .pipe-step {
-    background: var(--surface-warm);
+    background: #FAF8F4;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
+    border-radius: 11px;
+    padding: 15px 14px;
     position: relative;
+    display: flex;
+    flex-direction: column;
   }
-  .pipe-step.ok { background: #F0FDF4; border-color: #86EFAC; }
-  .pipe-step.warn { background: #FFF7ED; border-color: #FDBA74; }
+  .pipe-step.cpu-win { background: #F0FDF4; border-color: #86EFAC; }
+  .pipe-step.gpu-stage { background: #EFF6FF; border-color: #93C5FD; }
   .pipe-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px; height: 22px;
-    border-radius: 6px;
-    background: var(--ink);
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    background: #44403C;
     color: #fff;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
-  .pipe-step.ok .pipe-num { background: var(--green); }
-  .pipe-step.warn .pipe-num { background: var(--accent); }
-  .pipe-step h3 { font-size: 13.5px; margin: 0 0 4px; color: var(--ink); }
-  .pipe-step p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+  .pipe-step.cpu-win .pipe-num { background: var(--green); }
+  .pipe-step.gpu-stage .pipe-num { background: var(--blue); }
+  .pipe-step h3 { font-family: 'Fraunces', Georgia, serif; font-size: 14.5px; margin: 0 0 6px; color: var(--ink); line-height: 1.25; }
+  .pipe-step p { font-size: 12.2px; color: var(--muted); margin: 0 0 10px; line-height: 1.48; flex: 1; }
   .pipe-ms {
     display: inline-block;
-    margin-top: 8px;
+    align-self: flex-start;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
-    color: var(--accent);
+    color: var(--ink);
     font-weight: 600;
   }
+  .pipe-step.cpu-win .pipe-ms { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+  .pipe-step.gpu-stage .pipe-ms { background: #DBEAFE; border-color: #93C5FD; color: #1E40AF; }
 
   /* Lessons */
   .lesson-grid {
@@ -477,7 +511,7 @@
   <p class="dash-back"><a href="index.html#cases">← Back to portfolio</a></p>
 
   <header class="dash-hero">
-    <p class="dash-kicker">Case Study 4 · 5-Stage GST Invoice Pipeline &amp; VLM Benchmark</p>
+    <p class="dash-kicker">Case Study 1 · 5-Stage GST Invoice Pipeline &amp; VLM Benchmark</p>
     <h1>5-Stage B2B GST Invoice Pipeline: CPU OCR + QR + Qwen4 vs. Open VLMs</h1>
     <p class="dash-sub">
       Can a 5-stage hybrid pipeline (<strong>Quality Gate → GST QR → 55 MB CPU OCR → Smart Rotation → Quantized Qwen4 on Modal L4</strong>)
@@ -683,7 +717,7 @@
     <div class="card-head">
       <div>
         <h2>Production 5-Stage GST Invoice Pipeline (Measured on 100 Real Bills)</h2>
-        <p class="card-desc">Solve 49% locally via signed GST QR at ₹0; run Modal L4 JSON extraction only on the remaining 51% (~$0.06 total)</p>
+        <p class="card-desc">Stages 1–4 run locally on CPU at $0 (solving 49% via QR); Stage 5 runs on Modal NVIDIA L4 only for the remaining 51% (~$0.06 total)</p>
       </div>
     </div>
 
@@ -694,7 +728,7 @@
         <p>EXIF transpose, blur check &amp; short-side pixels. Flag <code>&lt; 1,200 px</code> low-res scans (14/100) before compute.</p>
         <span class="pipe-ms">48 ms · CPU · $0</span>
       </div>
-      <div class="pipe-step ok">
+      <div class="pipe-step cpu-win">
         <span class="pipe-num">2</span>
         <h3>GST JWT QR</h3>
         <p>Decode signed e-Invoice QR via <code>zxing-cpp</code>. Solves <strong>49 / 100</strong> bills locally with 100% portal accuracy.</p>
@@ -706,17 +740,17 @@
         <p>Run <code>OCRia-nano-1.5</code> (or RapidOCR if &gt;$2M rev) on non-QR bills for Markdown + HTML tables.</p>
         <span class="pipe-ms">1.48 s/p · CPU · $0</span>
       </div>
-      <div class="pipe-step warn">
+      <div class="pipe-step">
         <span class="pipe-num">4</span>
         <h3>Smart Rotation</h3>
         <p>Run <code>rapid-orientation</code> <em>only</em> when OCR returns <code>&lt; 100</code> chars. Rescued <strong>2 / 2</strong> rotated scans.</p>
-        <span class="pipe-ms">14 ms (fallback)</span>
+        <span class="pipe-ms">14 ms · CPU · $0</span>
       </div>
-      <div class="pipe-step ok">
+      <div class="pipe-step gpu-stage">
         <span class="pipe-num">5</span>
         <h3>Qwen4 JSON + Guards</h3>
         <p>Extract JSON on Modal L4 (<code>Qwen4-35B-A3B</code>) on 51 non-QR bills + GSTIN checksum &amp; math check. Escalate ~5–15% fails.</p>
-        <span class="pipe-ms">$0.06 / 100 · ~₹0.05/bill</span>
+        <span class="pipe-ms">$0.06 / 100 · Modal L4</span>
       </div>
     </div>
   </section>
@@ -731,6 +765,7 @@
         </div>
       </div>
 
+      <div class="table-scroll">
       <table class="data">
         <thead>
           <tr>
@@ -772,6 +807,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <p style="font-size:12.5px; color:var(--muted); margin:12px 0 0;">
         <strong>First 33-bill subset (vs. PaddleOCR-VL-1.8 on Modal L4):</strong>
@@ -784,27 +820,100 @@
     <section class="card">
       <div class="card-head">
         <div>
-          <h2>VLM Observations &amp; Compute Resources</h2>
-          <p class="card-desc">Why specialized CPU OCR + QR + structured LLM beats 7B vision models in production</p>
+          <h2>Key Observations from VLM Testing</h2>
+          <p class="card-desc">Why CPU OCR + QR + structured LLM beats 7B vision models on real B2B bills</p>
         </div>
       </div>
 
       <div class="lesson-grid" style="grid-template-columns:1fr; gap:10px;">
         <div class="lesson">
           <b>1. Dense 15-char GSTINs &amp; serial numbers break 7B VLMs</b>
-          <p>Patram 1.5 (7B BF16) had 1–2 char typos on <strong>20 GSTINs</strong> (e.g. <code>AAB→AAAB</code>, <code>O→0</code>), leaked buyer PAN on <strong>14 bills</strong>, and slipped <code>I→1</code> on <strong>100% of boxed electronics scans</strong> (0/21 exact, 13/21 after normalization).</p>
+          <p>Patram 1.5 (7B BF16) had 1–2 char typos on <strong>20 GSTINs</strong> (<code>AAB→AAAB</code>, <code>O→0</code>), leaked buyer PAN on <strong>14 bills</strong> despite prompt rules, and slipped <code>I→1</code> on <strong>100% of boxed electronics scans</strong> (0/21 exact, 13/21 after normalization).</p>
         </div>
         <div class="lesson">
-          <b>2. Where Patram 1.5 &amp; PaddleOCR-VL actually won</b>
+          <b>2. Multi-page summary totals confuse direct-vision extraction</b>
+          <p>Passing Page 1 + Last Page to Patram 1.5 matched only <strong>6 / 31</strong> taxable totals on dense multi-page FMCG bills (often pulling a single line-item subtotal instead of the grand taxable summary).</p>
+        </div>
+        <div class="lesson">
+          <b>3. Where Patram 1.5 &amp; PaddleOCR-VL actually won</b>
           <p>On 17 hard error bills where CPU OCR missed, Patram 1.5 rescued <strong>4/17 exact</strong> (3/3 hard FMCG PDFs) and abstained honestly on <strong>2/2</strong> tiny <code>335×212</code> thumbnails. PaddleOCR-VL-1.8 hit <strong>10/10</strong> on clean multi-page FMCG PDFs, but dropped 12/23 boxed scanned templates.</p>
-        </div>
-        <div class="lesson">
-          <b>3. Compute &amp; Resources Stack</b>
-          <p><strong>Local CPU ($0):</strong> <code>PyMuPDF</code>, <code>Pillow</code>, <code>OpenCV</code>, <code>zxing-cpp</code>, <code>OCRia-nano-1.5</code>, <code>rapid-orientation</code> (Apple M2; 8-bit 7B MLX thrashed swap on 16 GB RAM). <strong>Serverless GPU (Modal):</strong> NVIDIA L4 (<code>$0.74/hr</code>, 24 GB) for Qwen4-35B-A3B &amp; PaddleOCR-VL; L40S (<code>$1.99/hr</code>, 48 GB) for Patram 1.5 BF16 (<code>transformers==4.57.6</code>, <code>torch==2.10.0</code>).</p>
         </div>
       </div>
     </section>
   </div>
+
+  <!-- RESOURCE & TOOLING STACK: WHAT, WHY & ACHIEVED -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Resource &amp; Tooling Stack — What Was Used, Why &amp; What It Achieved</h2>
+        <p class="card-desc">Exact breakdown of every library, model, and GPU tested across the 400-invoice CPU run and 117-invoice Modal GPU benchmarks</p>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr>
+          <th style="width:20%">Resource / Tool</th>
+          <th style="width:20%">Used For</th>
+          <th style="width:30%">Why We Chose / Tested It</th>
+          <th style="width:30%">What It Achieved</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>PyMuPDF + Pillow + OpenCV</strong><br><span class="badge hi">CPU · $0</span></td>
+          <td>Stage 1 Quality Gate (EXIF fix, pixel size, PDF DPI, blur variance)</td>
+          <td>Fast deterministic filter (&lt;50 ms) to stop garbage scans before spending OCR or GPU time.</td>
+          <td><strong>48 ms / file</strong>; identified the <code>≥1,200 px</code> cutoff that predicts <strong>~74% of all OCR failures</strong> upfront.</td>
+        </tr>
+        <tr>
+          <td><strong>zxing-cpp</strong><br><span class="badge hi">CPU · $0</span></td>
+          <td>Stage 2 GST e-Invoice signed JWT QR decoding</td>
+          <td>Indian B2B e-Invoices embed a dense ~800-char signed portal QR; decoding it gives 100% exact fields with zero AI cost.</td>
+          <td><strong>47 ms / file</strong>; solved <strong>49 / 100</strong> real bills locally in 10.5 s at $0, cutting downstream GPU calls in half.</td>
+        </tr>
+        <tr>
+          <td><strong>OCRia-nano-1.5</strong><br><span class="badge hi">55 MB · CPU · $0</span></td>
+          <td>Stage 3 Bulk OCR + HTML table extraction (swap to Apache-2.0 RapidOCR if &gt;$2M rev)</td>
+          <td>Tiny CPU-first model that outputs Markdown + HTML <code>&lt;table&gt;</code> blocks without needing a GPU server.</td>
+          <td><strong>3.0× faster</strong> than RapidOCR (1.18–1.48 s/page), <strong>0 crashes</strong> across 400 bills (1,603 pages), <strong>98.8%</strong> exact at ≥1,200 px.</td>
+        </tr>
+        <tr>
+          <td><strong>rapid-orientation</strong><br><span class="badge hi">CPU · $0</span></td>
+          <td>Stage 4 Smart orientation fallback (0° / 90° / 180° / 270°)</td>
+          <td>Running blindly on every page falsely flipped 30 portrait PDFs; triggering <em>only</em> when OCR returns &lt;100 chars eliminates false flips.</td>
+          <td><strong>14 ms</strong> per trigger; <strong>0 false rotations</strong> and rescued <strong>2 / 2</strong> sideways scans to exact matches.</td>
+        </tr>
+        <tr>
+          <td><strong>Qwen4-35B-A3B</strong><br><span class="badge bl">Modal L4 · $0.74/hr</span></td>
+          <td>Stage 5 Structured JSON extraction on non-QR OCR text</td>
+          <td>Quantized MoE (<code>GSQ-RCO-IQ3_XXS</code>, 14.1 GB VRAM) fits on cheap L4 GPU with per-second scale-to-zero billing.</td>
+          <td>51 non-QR bills in <strong>299 s</strong> (<strong>$0.0615</strong>, ~₹0.05/bill), <strong>100% valid JSON</strong>, pushing passing-bill true accuracy to <strong>96.5% GSTIN / 97.7% Inv No</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>PaddleOCR-VL-1.8</strong><br><span class="badge md">vLLM · Modal L4</span></td>
+          <td>Benchmarked open VLM rival (33 bills / 65 pages)</td>
+          <td>Tested whether an Apache-2.0 end-to-end doc VLM could beat CPU OCR on complex multi-page tables.</td>
+          <td><strong>6.92 s/page</strong> (4.7× slower); hit <strong>10/10</strong> on clean multi-page FMCG PDFs, but dropped <strong>12/23</strong> boxed scans → rejected as bulk engine.</td>
+        </tr>
+        <tr>
+          <td><strong>BharatGen Patram 1.5 (7B)</strong><br><span class="badge lo">BF16 · Modal L40S</span></td>
+          <td>Benchmarked Indian doc VLM (100 bills + 17 hard errors, $1.99/hr)</td>
+          <td>Tested IndiaAI's Apache-2.0 7B VLM (<code>transformers==4.57.6</code>, <code>torch==2.10.0</code>) for direct image-to-JSON and abstention.</td>
+          <td><strong>3.72 s/bill</strong> (~$0.24/100), <strong>42% GSTIN / 60% Inv No</strong> (char slips); rescued <strong>4/17</strong> hard error bills &amp; <strong>2/2</strong> tiny-scan abstentions → rejected as primary engine.</td>
+        </tr>
+        <tr>
+          <td><strong>Patram 1.5 MLX 8-bit</strong><br><span class="badge lo">Apple M2 · 16 GB</span></td>
+          <td>Local Mac feasibility test (8.38 GB quantized weights)</td>
+          <td>Checked whether 8-bit 7B VLM weights could run free on a standard 16 GB laptop without cloud GPUs.</td>
+          <td>Hit heavy macOS swap thrashing (<strong>&gt;75 s/token</strong>) once vision buffers loaded; proved 8-bit 7B VLMs need 24 GB+ RAM locally.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
 
   <!-- KEY ENGINEERING LESSONS -->
   <section class="card">

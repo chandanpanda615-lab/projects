@@ -172,15 +172,22 @@ To verify whether newer open-weight Vision-Language Models (VLMs) could replace 
 
 ---
 
-## 9. Stack, Resources & Production Guardrails
+## 9. Resource & Tooling Stack (What, Why & What It Achieved)
 
-- **Local CPU Layer (`$0`):** Python 3.12, `PyMuPDF` (PDF rendering & DPI), `Pillow` (EXIF & resolution), `OpenCV` (blur variance), `zxing-cpp` (GST JWT QR decode), `OCRia-nano-1.5` (`lit parse`, or Apache-2.0 `RapidOCR` above $2M rev), `rapid-orientation` (fallback rotation).
-- **Serverless GPU Layer (Modal):**
-  - Stage 5 JSON extractor: `Qwen4-35B-A3B` (`GSQ-RCO-IQ3_XXS`) on **NVIDIA L4** (`24 GB VRAM`, `$0.74/hr`, per-second scale-to-zero).
-  - VLM benchmark runs: `PaddleOCR-VL-1.8` (`vLLM`, L4) and `BharatGen Patram 1.5 7B` (`transformers==4.57.6` + `torch==2.10.0` BF16, **NVIDIA L40S**, `48 GB VRAM`, `$1.99/hr`).
-- **Deterministic Post-Validation (Recommended before ERP Posting):**
-  1. **GSTIN Mod-36 checksum + buyer-PAN exclusion** (catches 1-char OCR slips and prevents buyer/seller swaps).
-  2. **Arithmetic reconciliation (`Taxable + CGST + SGST + IGST ≈ Grand Total`)** to auto-route only the failing **~5–15%** to a frontier VLM API or human review queue.
+| Resource / Tool | Hardware / Cost | Used For | Why We Chose / Tested It | What It Achieved |
+|---|---|---|---|---|
+| **PyMuPDF + Pillow + OpenCV** | Local CPU (`$0`) | Stage 1 Quality Gate (EXIF, pixels, DPI, blur) | Fast deterministic gate (`<50 ms`) to stop low-res junk scans before spending OCR/GPU time. | `48 ms/file`; identified the `≥1,200 px` threshold predicting **~74% of OCR errors** upfront. |
+| **zxing-cpp** | Local CPU (`$0`) | Stage 2 GST e-Invoice signed JWT QR decode | Indian B2B e-Invoices embed a signed portal QR (~800 chars); decoding gives 100% exact fields free. | `47 ms/file`; solved **49 / 100** bills locally in `10.5 s` at `$0`, cutting GPU calls in half. |
+| **OCRia-nano-1.5** *(or RapidOCR)* | Local CPU (`$0`) | Stage 3 Bulk OCR + HTML table extraction | 55 MB CPU-first model outputs Markdown + HTML tables with no GPU needed (swap to Apache-2.0 RapidOCR if >$2M rev). | **3.0× faster** than RapidOCR (`1.18–1.48 s/page`), **0 crashes** on 400 bills (1,603 pages), **98.8%** exact at `≥1,200 px`. |
+| **rapid-orientation** | Local CPU (`$0`) | Stage 4 Smart rotation fallback (90°/180°/270°) | Running blindly falsely flipped 30 portrait PDFs; running only when OCR `<100` chars removes false positives. | `14 ms` per trigger; **0 false flips** and rescued **2 / 2** sideways scans to exact matches. |
+| **Qwen4-35B-A3B** (`GSQ-RCO-IQ3_XXS`) | Modal NVIDIA L4 (`$0.74/hr`, 14.1 GB VRAM) | Stage 5 Structured JSON extraction on non-QR OCR text | Quantized MoE fits on cheap L4 with per-second scale-to-zero billing (no idle GPU cost). | 51 non-QR bills in `299 s` (**`$0.0615`**, ~₹0.05/bill), **100% valid JSON**, **96.5% GSTIN / 97.7% Inv No** true accuracy. |
+| **PaddleOCR-VL-1.8** (`vLLM`) | Modal NVIDIA L4 (`$0.74/hr`) | Benchmarked open doc VLM rival (33 bills / 65 pages) | Tested whether an Apache-2.0 end-to-end doc VLM could replace CPU OCR on complex tables. | `6.92 s/page` (4.7× slower); **10/10** on clean multi-page FMCG PDFs, but dropped **12/23** boxed scans → rejected for bulk. |
+| **BharatGen Patram 1.5 (7B BF16)** | Modal NVIDIA L40S (`$1.99/hr`, 48 GB VRAM) | Benchmarked Indian doc VLM (100 bills + 17 hard errors) | Tested IndiaAI's Apache-2.0 7B VLM (`transformers==4.57.6`, `torch==2.10.0`) for direct image-to-JSON & abstention. | `3.72 s/bill` (`~$0.24/100`), **42% GSTIN / 60% Inv No** (char typos); rescued **4/17** hard errors & **2/2** tiny-scan abstentions → rejected for bulk. |
+| **Patram 1.5 MLX 8-bit** | Apple M2 (16 GB RAM) | Local laptop feasibility test (8.38 GB weights) | Checked if 8-bit 7B VLM weights run free on a 16 GB Mac without cloud GPUs. | Hit heavy macOS swap thrashing (`>75 s/token`) with vision buffers; proved 8-bit 7B VLMs need 24 GB+ RAM locally. |
+
+### Deterministic Post-Validation Guardrails (Recommended before ERP Posting)
+1. **GSTIN Mod-36 checksum + buyer-PAN exclusion** (catches 1-char OCR slips and prevents buyer/seller swaps).
+2. **Arithmetic reconciliation (`Taxable + CGST + SGST + IGST ≈ Grand Total`)** to auto-route only the failing **~5–15%** to a frontier VLM API or human review queue.
 
 ---
 

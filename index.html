@@ -96,11 +96,39 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4h4M9 12h6M9 16h6"/></svg>
     <h2>Case Studies</h2><span class="rule"></span>
   </div>
-  <p class="sub">Three pieces of work, each as problem, how I solved it, and result. Each one has a 1-page PDF to download and share. No client names.</p>
-  <div class="grid g3">
+  <p class="sub">Four pieces of work, each as problem, how I solved it, and result — starting with live invoice automation &amp; AI benchmarking, followed by books clean-up and IFC testing. No client names.</p>
+  <div class="grid g2">
+    <article class="case-card c-green">
+      <div class="cc-top">
+        <span class="cc-k">Case 1 · 5-Stage GST Invoice Pipeline</span><span class="badge b-live">400 invoices</span>
+        <p class="cc-n">97.7%</p>
+        <p class="cc-l">True accuracy · ~₹0.05 / invoice</p>
+        <h3>5-stage hybrid pipeline (QR + CPU OCR + Qwen4) vs. open VLMs</h3>
+      </div>
+      <div class="cc-body">
+      <p><b>Problem.</b> Can a cheap CPU-first pipeline beat heavy GPU Vision-Language Models on messy Indian B2B GST invoices?</p>
+      <p><b>How I solved it.</b> Built a 5-stage pipeline (1,200 px gate → GST JWT QR → 55 MB OCRia-nano → smart rotation → Qwen4-35B-A3B on Modal L4) and benchmarked it head-to-head against PaddleOCR-VL-1.8 and BharatGen Patram 1.5 (7B BF16).</p>
+      <p class="impact">⟶ 96.5% GSTIN &amp; 97.7% Invoice No true accuracy at ~$0.06/100 bills — 4× cheaper and far more accurate than 7B open VLMs (42% GSTIN).</p>
+      <div class="proof"><a href="case-ocria.html">Open interactive dashboard →</a><a href="https://github.com/chandanpanda615-lab/projects/blob/main/projects/ocria-nano-invoice-benchmark/pipeline.py">Read the code →</a></div>
+      </div>
+    </article>
+    <article class="case-card c-green">
+      <div class="cc-top">
+        <span class="cc-k">Case 2 · Bill booking</span><span class="badge b-live">in use daily</span>
+        <p class="cc-n">₹95.8 lakh</p>
+        <p class="cc-l">34 unbooked bills found</p>
+        <h3>~150 purchase bills a day, checked before booking</h3>
+      </div>
+      <div class="cc-body">
+      <p><b>Problem.</b> A ₹1,800+ Cr distributor books bills for 10+ brands across 50+ hubs. By hand, 50 bills took 8–10 hours.</p>
+      <p><b>How I solved it.</b> AI reads each bill. Checks against the GRN and the invoice QR decide, not the AI. Any difference stops the bill for a person.</p>
+      <p class="impact">⟶ About 150 bills a day in about 2 hours. 34 unbooked bills found, worth ₹95.8 lakh.</p>
+      <div class="proof"><a href="case-bills.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_3_Bill_Booking.pdf" download>Download 1-page PDF →</a></div>
+      </div>
+    </article>
     <article class="case-card c-orange">
       <div class="cc-top">
-        <span class="cc-k">Case 1 · Book clean-up</span><span class="badge b-wip">ongoing</span>
+        <span class="cc-k">Case 3 · Book clean-up</span><span class="badge b-wip">ongoing</span>
         <p class="cc-n">₹4.5 Cr</p>
         <p class="cc-l">revenue moved to the scan month</p>
         <h3>6 months of books, cleaned up in 30 days</h3>
@@ -114,7 +142,7 @@
     </article>
     <article class="case-card c-blue">
       <div class="cc-top">
-        <span class="cc-k">Case 2 · IFC testing</span><span class="badge b-live">full cycle</span>
+        <span class="cc-k">Case 4 · IFC testing</span><span class="badge b-live">full cycle</span>
         <p class="cc-n">₹5.95 Cr</p>
         <p class="cc-l">revenue difference, Q1 lender report vs trial balance</p>
         <h3>IFC testing, end to end</h3>
@@ -124,34 +152,6 @@
       <p><b>How I solved it.</b> I did the full cycle: process notes, flowcharts, RCMs, test of design, test of operating effectiveness and the report draft.</p>
       <p class="impact">⟶ Found a ₹5.95 Cr revenue difference between the Q1 lender report and the trial balance.</p>
       <div class="proof"><a href="case-ifc.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_2_IFC_Testing.pdf" download>Download 1-page PDF →</a></div>
-      </div>
-    </article>
-    <article class="case-card c-green">
-      <div class="cc-top">
-        <span class="cc-k">Case 3 · Bill booking</span><span class="badge b-live">in use daily</span>
-        <p class="cc-n">₹95.8 lakh</p>
-        <p class="cc-l">34 unbooked bills found</p>
-        <h3>~150 purchase bills a day, checked before booking</h3>
-      </div>
-      <div class="cc-body">
-      <p><b>Problem.</b> A ₹1,800+ Cr distributor books bills for 10+ brands across 50+ hubs. By hand, 50 bills took 8–10 hours.</p>
-      <p><b>How I solved it.</b> AI reads each bill. Checks against the GRN and the invoice QR decide, not the AI. Any difference stops the bill for a person.</p>
-      <p class="impact">⟶ About 150 bills a day in about 2 hours. 34 unbooked bills found, worth ₹95.8 lakh.</p>
-      <div class="proof"><a href="case-bills.html">Read the case study →</a><a href="pdf/Chandan_Panda_Case_3_Bill_Booking.pdf" download>Download 1-page PDF →</a></div>
-      </div>
-    </article>
-    <article class="case-card c-green">
-      <div class="cc-top">
-        <span class="cc-k">Case 4 · 5-Stage GST Invoice Pipeline</span><span class="badge b-live">400 invoices</span>
-        <p class="cc-n">97.7%</p>
-        <p class="cc-l">True accuracy · ~₹0.05 / invoice</p>
-        <h3>5-stage hybrid pipeline (QR + CPU OCR + Qwen4) vs. open VLMs</h3>
-      </div>
-      <div class="cc-body">
-      <p><b>Problem.</b> Can a cheap CPU-first pipeline beat heavy GPU Vision-Language Models on messy Indian B2B GST invoices?</p>
-      <p><b>How I solved it.</b> Built a 5-stage pipeline (1,200 px gate → GST JWT QR → 55 MB OCRia-nano → smart rotation → Qwen4-35B-A3B on Modal L4) and benchmarked it head-to-head against PaddleOCR-VL-1.8 and BharatGen Patram 1.5 (7B BF16).</p>
-      <p class="impact">⟶ 96.5% GSTIN &amp; 97.7% Invoice No true accuracy at ~$0.06/100 bills — 4× cheaper and far more accurate than 7B open VLMs (42% GSTIN).</p>
-      <div class="proof"><a href="case-ocria.html">Open interactive dashboard →</a><a href="https://github.com/chandanpanda615-lab/projects/blob/main/projects/ocria-nano-invoice-benchmark/pipeline.py">Read the code →</a></div>
       </div>
     </article>
   </div>
