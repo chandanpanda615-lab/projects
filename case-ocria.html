@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OCRia-nano-1.5 CPU OCR Benchmark (400 Invoices) · Chandan Panda</title>
-<meta name="description" content="Benchmarking a 55 MB CPU-only OCR model on 400 real-world B2B GST invoices (1,603 pages) against ERP ground truth. 98.8% accuracy at >=1,200 px, 3x faster than RapidOCR, $0 GPU.">
+<title>5-Stage GST Invoice Pipeline &amp; Open VLM Benchmark (400 Invoices) · Chandan Panda</title>
+<meta name="description" content="5-stage B2B GST invoice pipeline (Quality Gate, GST QR, 55 MB OCRia-nano-1.5, Smart Rotation, Qwen4 on Modal L4) reaching 95.3–97.7% true accuracy at ~₹0.05/bill — benchmarked head-to-head against PaddleOCR-VL-1.8 and BharatGen Patram 1.5 (7B).">
 <meta property="og:type" content="article">
-<meta property="og:title" content="OCRia-nano-1.5 CPU OCR Benchmark (400 Invoices) · Chandan Panda">
-<meta property="og:description" content="400 real B2B invoices (1,603 pages) on Apple M2 CPU: 98.8% exact accuracy at >=1,200 px, 3x faster than RapidOCR, $0 GPU cost.">
+<meta property="og:title" content="5-Stage GST Invoice Pipeline &amp; Open VLM Benchmark (400 Invoices) · Chandan Panda">
+<meta property="og:description" content="400 real B2B GST invoices: 95.3–97.7% true accuracy at ~₹0.05/bill via 5-stage CPU OCR + QR + Qwen4 pipeline — 4× cheaper and far more accurate than 7B open VLMs.">
 <meta property="og:url" content="https://chandanpanda615-lab.github.io/projects/case-ocria.html">
 <meta property="og:image" content="https://chandanpanda615-lab.github.io/projects/og.png">
 <meta name="theme-color" content="#FFFDF8">
@@ -477,18 +477,19 @@
   <p class="dash-back"><a href="index.html#cases">← Back to portfolio</a></p>
 
   <header class="dash-hero">
-    <p class="dash-kicker">Case Study 4 · CPU OCR Benchmark Dashboard</p>
-    <h1>OCRia-nano-1.5 on 400 Real B2B GST Invoices</h1>
+    <p class="dash-kicker">Case Study 4 · 5-Stage GST Invoice Pipeline &amp; VLM Benchmark</p>
+    <h1>5-Stage B2B GST Invoice Pipeline: CPU OCR + QR + Qwen4 vs. Open VLMs</h1>
     <p class="dash-sub">
-      Can a tiny 55 MB CPU-only OCR model replace heavy GPU Vision-Language Models for Indian B2B purchase invoices?
-      We tested <strong>400 real ERP-matched invoices (1,603 pages, 455 MB)</strong> on an Apple M2 CPU at <strong>$0 GPU cost</strong>
-      and discovered a single 48 ms resolution gate that predicts 74% of all OCR failures.
+      Can a 5-stage hybrid pipeline (<strong>Quality Gate → GST QR → 55 MB CPU OCR → Smart Rotation → Quantized Qwen4 on Modal L4</strong>)
+      beat heavy open Vision-Language Models on real Indian B2B invoices? We tested <strong>400 real ERP-matched invoices (1,603 pages)</strong>
+      and ran head-to-head GPU benchmarks against <strong>PaddleOCR-VL-1.8</strong> and <strong>BharatGen Patram 1.5 (7B BF16)</strong>,
+      reaching <strong>95.3%–97.7% true field accuracy at ~₹0.05/invoice</strong>.
     </p>
     <div class="dash-meta">
-      <span class="pill accent">Apple M2 · 8-Core CPU</span>
-      <span class="pill green">$0 GPU / API Cost</span>
+      <span class="pill accent">5-Stage Hybrid · CPU + Modal L4</span>
+      <span class="pill green">~₹0.05 / Invoice ($0.06 / 100)</span>
       <span class="pill">400 Invoices · 1,603 Pages</span>
-      <span class="pill">ERP Ground Truth</span>
+      <span class="pill">vs. Patram 1.5 7B &amp; PaddleOCR-VL-1.8</span>
       <span class="pill">No Client Data Shown</span>
     </div>
     <div class="dash-actions">
@@ -503,22 +504,22 @@
     <div class="kpi">
       <div class="kpi-label">Dataset Tested</div>
       <div class="kpi-val">400</div>
-      <div class="kpi-sub">1,603 pages · 455 MB · 0 crashes</div>
+      <div class="kpi-sub">1,603 pages · 455 MB · ERP ground truth</div>
     </div>
     <div class="kpi g">
-      <div class="kpi-label">Accuracy (≥ 1,200 px)</div>
-      <div class="kpi-val">98.8%</div>
-      <div class="kpi-sub">253 / 256 exact Invoice Nos (w/ QR)</div>
+      <div class="kpi-label">5-Stage True Accuracy</div>
+      <div class="kpi-val">95–98%</div>
+      <div class="kpi-sub">96.5% GSTIN · 97.7% Inv No (≥ 1,200 px)</div>
     </div>
     <div class="kpi b">
-      <div class="kpi-label">CPU Speed vs RapidOCR</div>
-      <div class="kpi-val">3.0×</div>
-      <div class="kpi-sub">1.18 s/page vs 3.48 s/page + HTML tables</div>
+      <div class="kpi-label">End-to-End GPU Cost</div>
+      <div class="kpi-val">₹0.05</div>
+      <div class="kpi-sub">$0.06 / 100 bills · 49% solved at ₹0 via QR</div>
     </div>
     <div class="kpi a">
-      <div class="kpi-label">Preventable Errors</div>
-      <div class="kpi-val">~74%</div>
-      <div class="kpi-sub">Caught upfront by 48 ms resolution gate</div>
+      <div class="kpi-label">Beats 7B Open VLMs</div>
+      <div class="kpi-val">4× cheaper</div>
+      <div class="kpi-sub">90% vs 42% GSTIN vs BharatGen Patram 1.5</div>
     </div>
   </section>
 
@@ -677,48 +678,133 @@
     </section>
   </div>
 
-  <!-- 3-TIER PIPELINE -->
+  <!-- 5-STAGE PRODUCTION PIPELINE -->
   <section class="card">
     <div class="card-head">
       <div>
-        <h2>Recommended 3-Tier Production Pipeline</h2>
-        <p class="card-desc">Route 85–90% of bills through $0 CPU layers; reserve paid VLMs strictly for the ~5–10% that fail validation</p>
+        <h2>Production 5-Stage GST Invoice Pipeline (Measured on 100 Real Bills)</h2>
+        <p class="card-desc">Solve 49% locally via signed GST QR at ₹0; run Modal L4 JSON extraction only on the remaining 51% (~$0.06 total)</p>
       </div>
     </div>
 
     <div class="pipe">
       <div class="pipe-step">
         <span class="pipe-num">1</span>
-        <h3>Pre-OCR Gate</h3>
-        <p>EXIF transpose, check short-side pixels &amp; PDF DPI. Reject <code>&lt; 500 px</code> thumbnails upfront.</p>
-        <span class="pipe-ms">~48 ms / file</span>
+        <h3>Quality Gate</h3>
+        <p>EXIF transpose, blur check &amp; short-side pixels. Flag <code>&lt; 1,200 px</code> low-res scans (14/100) before compute.</p>
+        <span class="pipe-ms">48 ms · CPU · $0</span>
       </div>
-      <div class="pipe-step">
+      <div class="pipe-step ok">
         <span class="pipe-num">2</span>
-        <h3>GST QR Bonus</h3>
-        <p>Decode top-right signed JWT QR via <code>zxing-cpp</code>. 100% exact on crisp ~300 DPI scans &amp; digital PDFs.</p>
-        <span class="pipe-ms">~47 ms / file</span>
+        <h3>GST JWT QR</h3>
+        <p>Decode signed e-Invoice QR via <code>zxing-cpp</code>. Solves <strong>49 / 100</strong> bills locally with 100% portal accuracy.</p>
+        <span class="pipe-ms">47 ms · CPU · $0</span>
       </div>
       <div class="pipe-step">
         <span class="pipe-num">3</span>
         <h3>CPU OCR + Tables</h3>
-        <p>Run <code>OCRia-nano-1.5</code> (or RapidOCR if &gt;$2M rev) for Markdown + HTML line-item tables.</p>
-        <span class="pipe-ms">~1.2 s / page</span>
+        <p>Run <code>OCRia-nano-1.5</code> (or RapidOCR if &gt;$2M rev) on non-QR bills for Markdown + HTML tables.</p>
+        <span class="pipe-ms">1.48 s/p · CPU · $0</span>
       </div>
       <div class="pipe-step warn">
         <span class="pipe-num">4</span>
         <h3>Smart Rotation</h3>
-        <p>Trigger <code>rapid-orientation</code> <em>only</em> if image OCR returns <code>&lt; 100</code> chars. Rotate &amp; re-run.</p>
-        <span class="pipe-ms">~14 ms (fallback)</span>
+        <p>Run <code>rapid-orientation</code> <em>only</em> when OCR returns <code>&lt; 100</code> chars. Rescued <strong>2 / 2</strong> rotated scans.</p>
+        <span class="pipe-ms">14 ms (fallback)</span>
       </div>
       <div class="pipe-step ok">
         <span class="pipe-num">5</span>
-        <h3>Validate or Escalate</h3>
-        <p>Check GSTIN + Invoice No + math. Pass ~90–95% at $0; send only ~5–10% fails to a VLM.</p>
-        <span class="pipe-ms">~95% VLM cost cut</span>
+        <h3>Qwen4 JSON + Guards</h3>
+        <p>Extract JSON on Modal L4 (<code>Qwen4-35B-A3B</code>) on 51 non-QR bills + GSTIN checksum &amp; math check. Escalate ~5–15% fails.</p>
+        <span class="pipe-ms">$0.06 / 100 · ~₹0.05/bill</span>
       </div>
     </div>
   </section>
+
+  <!-- OPEN VLM HEAD-TO-HEAD BENCHMARK -->
+  <div class="grid-2-eq">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>5-Stage Pipeline vs. Open Vision Models (100 Invoices)</h2>
+          <p class="card-desc">Same 100 ERP-matched B2B GST invoices (387 pages), tested on Modal L4 &amp; L40S</p>
+        </div>
+      </div>
+
+      <table class="data">
+        <thead>
+          <tr>
+            <th>System (Hardware)</th>
+            <th class="num">Cost / 100</th>
+            <th class="num">Inv No</th>
+            <th class="num">GSTIN</th>
+            <th class="num">Net (±₹1)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>5-Stage (Pass Gate · 86)</strong><br><small style="color:var(--muted)">True acc. excl. QR≠ERP</small></td>
+            <td class="num"><span class="badge hi">~$0.06</span></td>
+            <td class="num"><span class="badge hi">97.7%</span></td>
+            <td class="num"><span class="badge hi">96.5%</span></td>
+            <td class="num"><span class="badge hi">90.2%</span></td>
+          </tr>
+          <tr>
+            <td><strong>5-Stage (All 100)</strong><br><small style="color:var(--muted)">QR + OCRia + Qwen4 (L4)</small></td>
+            <td class="num">~$0.06</td>
+            <td class="num"><span class="badge hi">88.0%</span></td>
+            <td class="num"><span class="badge hi">90.0%</span></td>
+            <td class="num">90.2%</td>
+          </tr>
+          <tr>
+            <td><strong>OCRia + Raw Qwen4</strong><br><small style="color:var(--muted)">No QR stage (Modal L4)</small></td>
+            <td class="num">~$0.09</td>
+            <td class="num">83.0%</td>
+            <td class="num">81.0%</td>
+            <td class="num">88.0%</td>
+          </tr>
+          <tr>
+            <td><strong>BharatGen Patram 1.5 (7B)</strong><br><small style="color:var(--muted)">Full BF16 · Modal L40S (3.72s/bill)</small></td>
+            <td class="num"><span class="badge lo">~$0.24</span></td>
+            <td class="num"><span class="badge lo">60.0%</span></td>
+            <td class="num"><span class="badge lo">42.0%</span></td>
+            <td class="num"><span class="badge lo">56.0%</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="font-size:12.5px; color:var(--muted); margin:12px 0 0;">
+        <strong>First 33-bill subset (vs. PaddleOCR-VL-1.8 on Modal L4):</strong>
+        OCRia-nano CPU hit <strong>81.8% Inv No / 84.8% GSTIN</strong> (1.48 s/page) vs.
+        PaddleOCR-VL-1.8 <strong>36.4% / 48.5%</strong> (6.92 s/page, 4.7× slower) and
+        Patram 1.5 <strong>27.3% / 36.4%</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>VLM Observations &amp; Compute Resources</h2>
+          <p class="card-desc">Why specialized CPU OCR + QR + structured LLM beats 7B vision models in production</p>
+        </div>
+      </div>
+
+      <div class="lesson-grid" style="grid-template-columns:1fr; gap:10px;">
+        <div class="lesson">
+          <b>1. Dense 15-char GSTINs &amp; serial numbers break 7B VLMs</b>
+          <p>Patram 1.5 (7B BF16) had 1–2 char typos on <strong>20 GSTINs</strong> (e.g. <code>AAB→AAAB</code>, <code>O→0</code>), leaked buyer PAN on <strong>14 bills</strong>, and slipped <code>I→1</code> on <strong>100% of boxed electronics scans</strong> (0/21 exact, 13/21 after normalization).</p>
+        </div>
+        <div class="lesson">
+          <b>2. Where Patram 1.5 &amp; PaddleOCR-VL actually won</b>
+          <p>On 17 hard error bills where CPU OCR missed, Patram 1.5 rescued <strong>4/17 exact</strong> (3/3 hard FMCG PDFs) and abstained honestly on <strong>2/2</strong> tiny <code>335×212</code> thumbnails. PaddleOCR-VL-1.8 hit <strong>10/10</strong> on clean multi-page FMCG PDFs, but dropped 12/23 boxed scanned templates.</p>
+        </div>
+        <div class="lesson">
+          <b>3. Compute &amp; Resources Stack</b>
+          <p><strong>Local CPU ($0):</strong> <code>PyMuPDF</code>, <code>Pillow</code>, <code>OpenCV</code>, <code>zxing-cpp</code>, <code>OCRia-nano-1.5</code>, <code>rapid-orientation</code> (Apple M2; 8-bit 7B MLX thrashed swap on 16 GB RAM). <strong>Serverless GPU (Modal):</strong> NVIDIA L4 (<code>$0.74/hr</code>, 24 GB) for Qwen4-35B-A3B &amp; PaddleOCR-VL; L40S (<code>$1.99/hr</code>, 48 GB) for Patram 1.5 BF16 (<code>transformers==4.57.6</code>, <code>torch==2.10.0</code>).</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- KEY ENGINEERING LESSONS -->
   <section class="card">

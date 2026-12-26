@@ -99,23 +99,91 @@ All pre-OCR checks (resolution, blur, EXIF, QR, rotation) combined add **under 1
 
 ---
 
-## 7. Recommended 3-Tier Production Architecture
+## 7. Full 5-Stage Production Pipeline (100-Invoice End-to-End Benchmark)
+
+To go beyond raw OCR text and produce **ERP-ready structured JSON** (`invoice_no`, `alt_doc_no`, `vendor_gstin`, `invoice_date`, `taxable_value`, `grand_total`), we built and benchmarked a **5-stage hybrid pipeline** on **100 real B2B GST invoices (387 pages)** combining local CPU stages with serverless GPU extraction on Modal (NVIDIA L4):
 
 ```mermaid
 flowchart LR
-    A["Invoice Upload (PDF / JPEG / PNG)"] --> B["Pre-OCR Gate (~50 ms)<br/>EXIF + Resolution + Blur"]
+    A["Invoice Upload<br/>(PDF / JPEG / PNG)"] --> B["Stage 1: Quality Gate (48 ms)<br/>EXIF + ≥1,200 px + Blur"]
     B -->|"< 500 px"| R["Reject / Re-upload<br/>(Junk Thumbnail)"]
-    B -->|"≥ 500 px"| C["GST e-Invoice QR Decode (~47 ms)<br/>zxing-cpp"]
-    C --> D["CPU OCR + Tables (~1-2 s/page)<br/>OCRia-nano-1.5 / RapidOCR"]
-    D -->|"< 100 chars"| E["rapid-orientation (~14 ms)<br/>Rotate & Re-run OCR"]
-    E --> F["Validation Check<br/>GSTIN + Invoice No + Math"]
+    B -->|"≥ 500 px"| C["Stage 2: GST e-Invoice QR (47 ms)<br/>zxing-cpp JWT Decode"]
+    C -->|"QR Decoded (~49%)"| V["Deterministic Guards<br/>GSTIN Checksum + Math"]
+    C -->|"No QR (~51%)"| D["Stage 3: CPU OCR + Tables<br/>OCRia-nano-1.5 (~1.4 s/page)"]
+    D -->|"< 100 chars"| E["Stage 4: Smart Rotation (14 ms)<br/>rapid-orientation + Re-OCR"]
+    E --> F["Stage 5: Structured JSON LLM<br/>Qwen4-35B-A3B (Modal L4, ~$0.06/100)"]
     D --> F
-    F -->|"Pass (~90-95%)"| G["Structured Output ($0 GPU)"]
-    F -->|"Fail (~5-10%)"| H["VLM / Human Fallback"]
+    F --> V
+    V -->|"Pass (~90-95%)"| G["ERP-Ready JSON (~₹0.05/bill)"]
+    V -->|"Fail / <1,200 px (~5-15%)"| H["Frontier VLM / Human Review"]
 ```
+
+### Stage-by-Stage Breakdown & Measured Cost (100 Real Invoices)
+
+| Stage | Tool / Model | Hardware | Measured Performance (100 Bills) | Cost |
+|---|---|---|---|---:|
+| **1. Quality Gate** | `Pillow` + `PyMuPDF` + `OpenCV` | Local CPU | Flags `< 1,200 px` scans (`14 / 100` flagged; `86 / 100` pass) in `~4.8 s` | `$0.00` |
+| **2. GST JWT QR Decode** | `zxing-cpp` | Local CPU | Decoded **49 / 100** invoices in `10.5 s` with 100% exact portal fields | `$0.00` |
+| **3. CPU OCR + Tables** | `OCRia-nano-1.5` | Local CPU | Markdown + HTML tables at `~1.48 s/page` on the 51 non-QR invoices | `$0.00` |
+| **4. Smart Rotation** | `rapid-orientation` | Local CPU | Triggered only on `< 100` chars; rescued **2 / 2** sideways scans | `$0.00` |
+| **5. Structured JSON LLM** | `Qwen4-35B-A3B` (`GSQ-RCO-IQ3_XXS`) | Modal NVIDIA L4 (`$0.74/hr`, 14.1 GB VRAM) | 51 non-QR invoices in `299.3 s` (~5 min), 100% valid JSON | **`$0.0615`** |
+| **Total End-to-End** | **5-Stage Hybrid** | **CPU + Modal L4** | **~$0.62 per 1,000 invoices (~₹0.05 / invoice)** | **`~$0.06`** |
+
+### Before vs. After Accuracy (100-Invoice Benchmark)
+
+| Field | Raw Qwen4 (OCR only, no pipeline) | **Full 5-Stage (All 100)** | **5-Stage Passing Gate (86 bills)** | **True Accuracy (excl. ERP vs. Portal QR diffs)** |
+|---|---:|---:|---:|---:|
+| **Vendor GSTIN (exact)** | 81 / 100 | **90 / 100 (+9%)** | **82 / 86 (95.3%)** | **83 / 86 (96.5%)** |
+| **Invoice No (exact primary)** | 83 / 100 | **86 / 100 (+3%)** | **78 / 86 (90.7%)** | **82 / 86 (95.3%)** |
+| **Invoice No (incl. `alt_doc_no`)** | 83 / 100 | **88 / 100 (+5%)** | **80 / 86 (93.0%)** | **84 / 86 (97.7%)** |
+| **Taxable / Net Value (±₹1)** | 88 / 100 | **46 / 51 (90.2%)** *(non-QR)* | — | — |
+
+*Note on ERP vs. GST Portal mismatches:* On 5 of the remaining 10 misses inside the quality gate, the **cryptographically signed GST e-Invoice QR** returned the official Tax Invoice Number (or seller state GSTIN), while the ERP register booked an internal delivery/billing doc number. Only **5 / 86 (5.8%)** were genuine extraction/OCR slips.
 
 ---
 
-## 8. Reusable Pipeline Code
+## 8. Open VLM Head-to-Head Proof (Why 5-Stage Beats 7B Vision Models)
 
-See [`pipeline.py`](./pipeline.py) and [`requirements.txt`](./requirements.txt) for a clean, standalone implementation of the combined quality gate + QR decoder + OCRia-nano-1.5 + smart rotation fallback.
+To verify whether newer open-weight Vision-Language Models (VLMs) could replace the 5-stage pipeline directly from page images, we benchmarked **PaddleOCR-VL-1.8** and **BharatGen Patram 1.5 (7B BF16)** on Modal GPUs against the exact same ERP ground truth.
+
+### A. Full 100-Invoice Comparison (`ocria-100`)
+
+| System | Hardware & Cost / 100 Bills | Valid JSON | Invoice No (exact) | Vendor GSTIN (exact) | Taxable Net (±₹1) |
+|---|---|---:|---:|---:|---:|
+| **5-Stage Pipeline (QR + OCRia + Qwen4)** | CPU + Modal L4 (**~$0.06**) | **100%** | **86%** *(93% pass QG)* | **90%** *(95.3% pass QG)* | **90.2%** |
+| **OCRia-nano-1.5 + Raw Qwen4** | CPU + Modal L4 (~$0.09) | 100% | 83% | 81% | 88.0% |
+| **BharatGen Patram 1.5 (7B BF16)** | Modal L40S (**~$0.24**, 3.72 s/bill) | 99% | 60% *(73% w/ `O/I/L` norm)* | 42% | 56.0% |
+
+### B. First 33-Invoice Comparison (65 Pages — Including PaddleOCR-VL-1.8)
+
+| System | Hardware & Speed | Invoice No (exact) | Vendor GSTIN (exact) | Taxable Net (±₹1) |
+|---|---|---:|---:|---:|
+| **OCRia-nano-1.5 (Baseline)** | Apple M2 CPU (**1.48 s/page**, `$0`) | **27 / 33 (81.8%)** | **28 / 33 (84.8%)** | **27 / 33 (81.8%)** |
+| **PaddleOCR-VL-1.8 (vLLM)** | Modal L4 (`6.92 s/page`, ~$0.13 / 33) | 12 / 33 (36.4%) | 16 / 33 (48.5%) | 15 / 33 (45.5%) |
+| **BharatGen Patram 1.5 (7B BF16)** | Modal L40S (`3.72 s/bill`, ~$0.08 / 33) | 9 / 33 (27.3%) | 12 / 33 (36.4%) | 21 / 33 (63.6%) |
+
+### Key Observations from the VLM Benchmarks
+
+1. **Dense 15-character GSTINs break 7B VLMs:** Patram 1.5 (7B BF16) produced 1–2 character slips on **20 of 58 GSTIN misses** (doubling or dropping letters like `AAB` → `AAAB`, `O` → `0`), leaked the buyer PAN on **14 bills** despite explicit prompt exclusion, and slipped `I` → `1` on **100% of boxed electronics image invoices** (`0 / 21` exact, `13 / 21` after `O/I/L` normalization).
+2. **Multi-page FMCG totals confuse direct-vision JSON extraction:** Sending Page 1 + Last Page to Patram 1.5 achieved only `6 / 31` taxable-value matches on dense multi-page FMCG templates (frequently picking a single line-item subtotal instead of the summary total).
+3. **Layout detectors can silently drop boxed scanned grids:** On **12 of 23 boxed electronics scans**, PaddleOCR-VL-1.8's layout stage took 17–29 s and dropped ~90% of the page as an image block (returning only 107–696 chars vs. 3,000–5,500 chars from OCRia-nano-1.5). However, on clean multi-page FMCG PDFs, PaddleOCR-VL-1.8 hit **10 / 10 (100%)** on Invoice No and GSTIN.
+4. **Where Patram 1.5 actually helped (17 Hard Error Bills + 5 Hard Passing Misses):** On 17 difficult bills where CPU OCR previously missed, Patram 1.5 rescued **4 / 17 exact** (including **3 / 3** hard multi-page FMCG PDFs and 1 electronics scan), rescued **2 / 5** hard passing-bill misses completely, and **abstained honestly** (`unreadable: true`) on **2 / 2** unreadable `335 × 212` thumbnails instead of hallucinating.
+5. **Local Apple Silicon RAM limit (16 GB M2):** Tested community `Patram1.5-7B-mlx-8bit` (8.38 GB weights) locally on a 16 GB M2 Mac; weights + vision buffers + KV cache triggered heavy macOS swap thrashing (`>75 s` per token), proving 8-bit 7B VLMs require 24 GB+ RAM locally whereas CPU OCR (`55 MB`) runs effortlessly at `1.48 s/page`.
+
+---
+
+## 9. Stack, Resources & Production Guardrails
+
+- **Local CPU Layer (`$0`):** Python 3.12, `PyMuPDF` (PDF rendering & DPI), `Pillow` (EXIF & resolution), `OpenCV` (blur variance), `zxing-cpp` (GST JWT QR decode), `OCRia-nano-1.5` (`lit parse`, or Apache-2.0 `RapidOCR` above $2M rev), `rapid-orientation` (fallback rotation).
+- **Serverless GPU Layer (Modal):**
+  - Stage 5 JSON extractor: `Qwen4-35B-A3B` (`GSQ-RCO-IQ3_XXS`) on **NVIDIA L4** (`24 GB VRAM`, `$0.74/hr`, per-second scale-to-zero).
+  - VLM benchmark runs: `PaddleOCR-VL-1.8` (`vLLM`, L4) and `BharatGen Patram 1.5 7B` (`transformers==4.57.6` + `torch==2.10.0` BF16, **NVIDIA L40S**, `48 GB VRAM`, `$1.99/hr`).
+- **Deterministic Post-Validation (Recommended before ERP Posting):**
+  1. **GSTIN Mod-36 checksum + buyer-PAN exclusion** (catches 1-char OCR slips and prevents buyer/seller swaps).
+  2. **Arithmetic reconciliation (`Taxable + CGST + SGST + IGST ≈ Grand Total`)** to auto-route only the failing **~5–15%** to a frontier VLM API or human review queue.
+
+---
+
+## 10. Reusable Pipeline Code
+
+See [`pipeline.py`](./pipeline.py) and [`requirements.txt`](./requirements.txt) for a clean, standalone implementation of the local quality gate + QR decoder + OCRia-nano-1.5 + smart rotation fallback.
