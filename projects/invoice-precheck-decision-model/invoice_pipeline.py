@@ -4,9 +4,9 @@ Generic 4-stage invoice pre-check pipeline using gemini-decision-2.
 No client, vendor, or invoice data is hardcoded.
 
 Stage 1: Free Python pre-checks (valid MIME, >= 10 KB, optional MD5 dedupe)
-Stage 2: Low-res orientation check -> free lossless Pillow auto-rotate
+Stage 2: Low-res orientation check -> lossless auto-rotate (images via Pillow, PDFs via PyMuPDF)
 Stage 3: Single high-res bundled call (22 checks: compliance + quality + GST slab + CSV match)
-Stage 4: Simple rule-based routing (AUTO_PASS vs NEEDS_REVIEW)
+Stage 4: 3-tier rule-based routing (AUTO_PASS / PASS_WITH_WARNING / NEEDS_REVIEW)
 """
 import argparse
 import base64
@@ -72,7 +72,11 @@ def build_stage3_questions(buyer_name: str, invoice_no: str, invoice_date: str, 
         # Scan quality & completeness
         "is_cropped": {
             "type": "noul",
-            "instructions": "Is any edge, border, stamp, signature, or QR code visibly cut off / cropped at the edge of the photo?",
+            "instructions": (
+                "Is any critical billing field (GSTIN, invoice number, invoice date, line items, totals table, "
+                "QR code, or stamp/signature) cut off or unreadable at the edge? "
+                "Ignore outer borders, blank margins, website headers, or brand logos."
+            ),
         },
         "obstruction_present": {
             "type": "noul",
@@ -169,7 +173,21 @@ def detect_mime(path: Path) -> str | None:
         return "image/png"
     if head.startswith(b"\xff\xd8\xff"):
         return "image/jpeg"
+    if head.startswith(b"%PDF"):
+        return "application/pdf"
     return None
+
+
+def fmt_date_unambig(date_str: str) -> str:
+    """Format DD/MM/YYYY-style strings as 'DD Mon YYYY' to avoid day/month ambiguity."""
+    from datetime import datetime
+    raw = (date_str or "").strip()
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(raw, fmt).strftime("%d %b %Y")
+        except ValueError:
+            continue
+    return raw
 
 
 def call_decisions(api_key: str, input_blocks: list, questions: dict) -> dict:
@@ -203,24 +221,57 @@ def rotate_image(src: Path, dst: Path, orientation: str, mime: str) -> str:
     return f"ccw_{pil_angle}"
 
 
-def route_decision(ans: dict) -> tuple[str, list[str]]:
+def rotate_pdf(api_key: str, src: Path, dst: Path, max_pages: int = 4) -> tuple[str, str, int]:
+    """Detect and losslessly rotate sideways PDF pages (requires pymupdf)."""
+    import pymupdf
+    deltas = {"rotated_90_cw": 270, "rotated_90_ccw": 90, "upside_down_180": 180}
+    doc = pymupdf.open(src)
+    page_rots, actions, in_tok = [], [], 0
+    for pi in range(min(len(doc), max_pages)):
+        page = doc[pi]
+        jpg = page.get_pixmap(matrix=pymupdf.Matrix(0.7, 0.7), colorspace=pymupdf.csRGB).tobytes("jpeg", jpg_quality=75)
+        s2 = call_decisions(api_key, [{"type": "image", "data": base64.b64encode(jpg).decode("ascii"), "mime_type": "image/jpeg", "resolution": "low"}], ROTATION_QUESTIONS)
+        in_tok += s2["response"].get("usage", {}).get("total_input_tokens", 0)
+        ori = s2["response"]["answers"]["rotation"]["choice"]
+        page_rots.append(f"p{pi+1}:{ori}")
+        if ori in deltas:
+            page.set_rotation((page.rotation + deltas[ori]) % 360)
+            actions.append(f"p{pi+1}:+{deltas[ori]}")
+    if actions:
+        doc.save(dst, garbage=0, deflate=True)
+    else:
+        dst.write_bytes(src.read_bytes())
+    doc.close()
+    return ",".join(page_rots), ",".join(actions) if actions else "none", in_tok
+
+
+def route_decision(ans: dict, include_date: bool = True) -> tuple[str, list[str]]:
     reasons = []
-    for k in [
+    keys = [
         "is_tax_invoice", "is_inbound_purchase", "gstins_readable",
         "invoice_no_readable", "invoice_date_readable", "totals_table_readable",
-        "invoice_no_match", "invoice_date_match", "brand_match",
-    ]:
+        "invoice_no_match", "brand_match",
+    ]
+    if include_date:
+        keys.append("invoice_date_match")
+    for k in keys:
         val = ans[k]["noul"]
         if val < 0.85:
             reasons.append(f"{k}={val:.2f}")
     if ans["is_duplicate_copy"]["noul"] >= 0.50:
         reasons.append(f"is_duplicate_copy={ans['is_duplicate_copy']['noul']:.2f}")
-    if ans["is_cropped"]["noul"] >= 0.50:
-        reasons.append(f"is_cropped={ans['is_cropped']['noul']:.2f}")
     q = ans["scan_quality"]["score"] + 1.0
     if q < 3.0:
         reasons.append(f"scan_quality={q:.2f}")
-    return ("AUTO_PASS", []) if not reasons else ("NEEDS_REVIEW", reasons)
+    crop_val = ans["is_cropped"]["noul"]
+    if not reasons:
+        # Minor crop-only flags become a soft warning when all critical fields pass.
+        if crop_val >= 0.50:
+            return "PASS_WITH_WARNING", [f"is_cropped={crop_val:.2f}"]
+        return "AUTO_PASS", []
+    if crop_val >= 0.50:
+        reasons.append(f"is_cropped={crop_val:.2f}")
+    return "NEEDS_REVIEW", reasons
 
 
 def main():
@@ -230,8 +281,9 @@ def main():
     parser.add_argument("--invoice-date", default="", help="Expected invoice date")
     parser.add_argument("--brand", default="", help="Expected supplier/brand name")
     parser.add_argument("--grn-no", default="", help="Expected GRN number")
-    parser.add_argument("--buyer", default=os.environ.get("BUYER_COMPANY_NAME", "Your Company Pvt. Ltd."), help="Buyer company name")
-    parser.add_argument("--out-upright", default="upright_output.jpg", help="Where to save upright image")
+    parser.add_argument("--buyer", default=os.environ.get("BUYER_COMPANY_NAME", "Your Company Pvt. Ltd."), help="Legal buyer entity name printed on invoices")
+    parser.add_argument("--skip-date-match", action="store_true", help="Skip invoice_date_match gating (useful when ERP uses posting/GRN date)")
+    parser.add_argument("--out-upright", default="upright_output.jpg", help="Where to save upright image/PDF")
     args = parser.parse_args()
 
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -249,44 +301,51 @@ def main():
         print(json.dumps({"stage1": "REJECT", "mime": mime, "size_bytes": size}, indent=2))
         return
     md5 = hashlib.md5(src.read_bytes()).hexdigest()[:12]
-    with Image.open(src) as im:
-        w, h = im.size
-
-    # Stage 2: Low-res orientation check
-    b64_orig = base64.b64encode(src.read_bytes()).decode("ascii")
-    s2 = call_decisions(api_key, [{"type": "image", "data": b64_orig, "mime_type": mime, "resolution": "low"}], ROTATION_QUESTIONS)
-    orientation = s2["response"]["answers"]["rotation"]["choice"]
     upright_path = Path(args.out_upright)
-    rot_action = rotate_image(src, upright_path, orientation, mime)
+
+    # Stage 2: Low-res orientation check + lossless auto-rotate
+    if mime == "application/pdf":
+        resolution = "pdf"
+        orientation, rot_action, s2_tok = rotate_pdf(api_key, src, upright_path)
+        b64_up = base64.b64encode(upright_path.read_bytes()).decode("ascii")
+        doc_block = {"type": "document", "data": b64_up, "mime_type": "application/pdf"}
+    else:
+        with Image.open(src) as im:
+            w, h = im.size
+        resolution = f"{w}x{h}"
+        b64_orig = base64.b64encode(src.read_bytes()).decode("ascii")
+        s2 = call_decisions(api_key, [{"type": "image", "data": b64_orig, "mime_type": mime, "resolution": "low"}], ROTATION_QUESTIONS)
+        s2_tok = s2["response"].get("usage", {}).get("total_input_tokens", 0)
+        orientation = s2["response"]["answers"]["rotation"]["choice"]
+        rot_action = rotate_image(src, upright_path, orientation, mime)
+        b64_up = base64.b64encode(upright_path.read_bytes()).decode("ascii")
+        doc_block = {"type": "image", "data": b64_up, "mime_type": mime, "resolution": "high"}
 
     # Stage 3: Single high-res bundled check
+    inv_date = fmt_date_unambig(args.invoice_date)
     meta_lines = [
         f"- brand_name: {args.brand}",
         f"- invoice_no: {args.invoice_no}",
-        f"- invoice_date: {args.invoice_date}",
+        f"- invoice_date: {inv_date}",
         f"- brand_grn_no: {args.grn_no}",
+        f"- buyer_legal_name: {args.buyer}",
     ]
-    b64_up = base64.b64encode(upright_path.read_bytes()).decode("ascii")
     s3 = call_decisions(
         api_key,
-        [
-            {"type": "text", "text": "Expected CSV record:\n" + "\n".join(meta_lines)},
-            {"type": "image", "data": b64_up, "mime_type": mime, "resolution": "high"},
-        ],
-        build_stage3_questions(args.buyer, args.invoice_no, args.invoice_date, args.brand, args.grn_no),
+        [{"type": "text", "text": "Expected CSV record:\n" + "\n".join(meta_lines)}, doc_block],
+        build_stage3_questions(args.buyer, args.invoice_no, inv_date, args.brand, args.grn_no),
     )
 
     ans = s3["response"]["answers"]
-    verdict, reasons = route_decision(ans)
-    in_tok = (s2["response"].get("usage", {}).get("total_input_tokens", 0)
-              + s3["response"].get("usage", {}).get("total_input_tokens", 0))
+    verdict, reasons = route_decision(ans, include_date=not args.skip_date_match)
+    in_tok = s2_tok + s3["response"].get("usage", {}).get("total_input_tokens", 0)
     cost = (in_tok / 1_000_000) * PRICE_IN_PER_1M
 
     print(json.dumps({
         "verdict": verdict,
         "reasons": reasons,
         "md5": md5,
-        "resolution": f"{w}x{h}",
+        "resolution": resolution,
         "rotation": orientation,
         "rotation_action": rot_action,
         "gst_slab": ans["gst_rate_slab"]["choice"],
