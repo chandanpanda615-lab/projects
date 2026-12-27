@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Step Invoice Pre-Check Pipeline (Gemini Decision 2)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --green-bg: rgba(46, 160, 67, 0.14);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.14);
+      --amber: #e3b341;
+      --purple: #d2a8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 30px;
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      margin: 0 0 28px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin: 20px 0 28px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat .val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stage-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .stage-cost {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .stage ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      color: #c9d1d9;
+      font-size: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--accent);
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #c9d1d9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #0d1117;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    .pill-pass, .pill-fail {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pill-pass { color: var(--green); background: var(--green-bg); }
+    .pill-fail { color: var(--red); background: var(--red-bg); }
+    pre {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #c9d1d9;
+    }
+    .k { color: #79c0ff; }
+    .g { color: var(--green); font-weight: 600; }
+    .r { color: var(--red); font-weight: 600; }
+    .p { color: var(--purple); font-weight: 600; }
+    .a { color: var(--amber); font-weight: 600; }
+    .note {
+      background: rgba(88, 166, 255, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #c9d1d9;
+      margin-top: 16px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">Case Study • Client Data Masked</span>
+    <h1>4-Step Invoice Pre-Check Pipeline</h1>
+    <p class="subtitle">
+      How I tested <strong>Gemini Decision 2</strong> (<code>$0.10 / 1M</code> input tokens, <code>$0</code> output) as a fast, low-cost gate before sending uploaded invoices to OCR or ERP booking.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="val">24 files</div>
+        <div class="lbl">Candidate list tested</div>
+      </div>
+      <div class="stat">
+        <div class="val">14 skipped ($0)</div>
+        <div class="lbl">Duplicates &amp; broken files</div>
+      </div>
+      <div class="stat">
+        <div class="val">₹0.27 total</div>
+        <div class="lbl">$0.00323 for 10 unique images</div>
+      </div>
+      <div class="stat">
+        <div class="val">10 / 10 (100%)</div>
+        <div class="lbl">Matched manual visual check</div>
+      </div>
+    </div>
+
+    <h2>1. The 4-Stage Process</h2>
+
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title">Stage 1 — Free Python Pre-Checks</div>
+        <div class="stage-cost">0 API calls • $0.00</div>
+      </div>
+      <ul>
+        <li>Confirm valid image MIME type (<code>JPEG</code> / <code>PNG</code>).</li>
+        <li>Reject tiny or broken uploads (<code>&lt; 10 KB</code>) such as blank rectangles or cropped UI screenshots.</li>
+        <li>Compute MD5 hash to catch duplicate files uploaded under different names or entries.</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title">Stage 2 — Orientation Check + Auto-Rotate</div>
+        <div class="stage-cost">1 call (low res) • ~$0.00005 / image</div>
+      </div>
+      <ul>
+        <li>Ask <code>gemini-decision-2</code> one <code>choice</code> question: <code>upright_0</code>, <code>rotated_90_cw</code>, <code>upside_down_180</code>, or <code>rotated_90_ccw</code>.</li>
+        <li>Rotate sideways or upside-down images back upright locally with Python <code>Pillow</code> (free, lossless).</li>
+        <li>Why it matters: in my earlier test, fixing a 90° rotation flipped GSTIN readability from <strong>0.25 (NO)</strong> to <strong>0.99 (YES)</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title">Stage 3 — Single High-Res Bundled Check (22 Checks)</div>
+        <div class="stage-cost">1 call (high res) • ~$0.00027 / image</div>
+      </div>
+      <p style="margin:4px 0 10px; font-size:14px; color:#c9d1d9;">
+        Send the <strong>expected CSV row (text)</strong> and the <strong>upright image</strong> together in <strong>one</strong> request. The image is billed only once for all 22 checks, with <strong>0 output tokens</strong>.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Document &amp; Compliance</h3>
+          <ul>
+            <li><code>is_tax_invoice</code> (yes/no)</li>
+            <li><code>is_duplicate_copy</code> (Duplicate/Triplicate vs Original)</li>
+            <li><code>is_inbound_purchase</code> (company is buyer, not seller)</li>
+            <li><code>doc_type</code> (tax invoice / credit / debit / GC note / other)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Scan Quality &amp; Completeness</h3>
+          <ul>
+            <li><code>is_cropped</code> &amp; <code>obstruction_present</code></li>
+            <li><code>gstins_readable</code> (both supplier &amp; buyer non-blank)</li>
+            <li><code>invoice_no_readable</code>, <code>invoice_date_readable</code>, <code>po_number_readable</code></li>
+            <li><code>totals_table_readable</code>, <code>irn_qr_clear</code>, <code>ewb_qr_clear</code></li>
+            <li><code>customer_stamp_present</code>, <code>supplier_sig_present</code></li>
+            <li><code>scan_quality</code> (1–5 rubric score)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>GST Slab Check</h3>
+          <ul>
+            <li><code>gst_rate_slab</code> (<code>0%</code> / <code>5%</code> / <code>12%</code> / <code>18%</code> / <code>28%</code> / <code>mixed</code>)</li>
+            <li><code>has_cgst_sgst_split</code> (yes/no)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>CSV Cross-Verification</h3>
+          <ul>
+            <li><code>invoice_no_match</code> (matches expected CSV)</li>
+            <li><code>invoice_date_match</code> (any date format)</li>
+            <li><code>brand_match</code> (supplier/brand matches CSV)</li>
+            <li><code>grn_no_match</code> (even handwritten GRN numbers)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title">Stage 4 — Simple Rule-Based Routing</div>
+        <div class="stage-cost">0 API calls • $0.00</div>
+      </div>
+      <ul>
+        <li><strong><code>AUTO_PASS</code>:</strong> All critical checks ≥ <code>0.85</code>, not duplicate, not cropped, scan quality ≥ <code>3.0/5</code> → send to OCR / ERP extraction.</li>
+        <li><strong><code>NEEDS_REVIEW</code>:</strong> Any check fails or is borderline → send to manual review with the exact failure reason.</li>
+      </ul>
+    </div>
+
+    <h2>2. Results on the 24-File Candidate List</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Count</th>
+          <th>What Was Found</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Stage 1 Free Skips</td>
+          <td><strong>14</strong></td>
+          <td>MD5 duplicate uploads across different entries + tiny corrupt/placeholder files (&lt; 10 KB)</td>
+        </tr>
+        <tr>
+          <td><span class="pill-pass">AUTO_PASS</span></td>
+          <td><strong>5</strong></td>
+          <td>Clean, upright GST tax invoices matching CSV fields (one also matched a handwritten GRN note)</td>
+        </tr>
+        <tr>
+          <td><span class="pill-fail">NEEDS_REVIEW</span></td>
+          <td><strong>5</strong></td>
+          <td>
+            1 pitch-black photo • 1 old outbound sales bill (blank buyer GSTIN) • 1 sideways freight consignment note • 1 sideways, cropped dispatch slip for the wrong invoice • 1 old handwritten local shop slip
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Repeatability check:</strong> Running the same verification request twice on 4 images returned <strong><code>|diff| = 0.0000</code></strong> on all 24 checks — so you only need <strong>1 call per invoice</strong>, never repeat calls for voting.
+    </div>
+
+    <h2>3. Sample Masked API Responses</h2>
+    <div class="grid-2">
+      <pre><span style="color:#8b949e">// Sample A — AUTO_PASS (307 ms • 2,711 in tok • 0 out tok • $0.000271)</span>
+{
+  <span class="k">"is_tax_invoice"</span>:      <span class="g">0.978 (YES)</span>,
+  <span class="k">"is_inbound_purchase"</span>: <span class="g">0.984 (YES)</span>,
+  <span class="k">"gstins_readable"</span>:     <span class="g">0.984 (YES)</span>,
+  <span class="k">"invoice_no_match"</span>:    <span class="g">0.996 (YES)</span>,
+  <span class="k">"invoice_date_match"</span>:  <span class="g">0.992 (YES)</span>,
+  <span class="k">"brand_match"</span>:         <span class="g">0.969 (YES)</span>,
+  <span class="k">"grn_no_match"</span>:        <span class="g">0.850 (YES)</span>,
+  <span class="k">"gst_rate_slab"</span>:       <span class="p">"rate_18" (0.996)</span>,
+  <span class="k">"scan_quality"</span>:        <span class="a">3.92 / 5</span>
+}</pre>
+      <pre><span style="color:#8b949e">// Sample B — NEEDS_REVIEW (312 ms • 2,765 in tok • 0 out tok • $0.000277)</span>
+{
+  <span class="k">"is_tax_invoice"</span>:      <span class="a">0.763 (low)</span>,
+  <span class="k">"is_inbound_purchase"</span>: <span class="r">0.026 (NO)</span>,
+  <span class="k">"gstins_readable"</span>:     <span class="r">0.010 (NO)</span>,
+  <span class="k">"invoice_no_match"</span>:    <span class="r">0.006 (NO)</span>,
+  <span class="k">"invoice_date_match"</span>:  <span class="r">0.007 (NO)</span>,
+  <span class="k">"brand_match"</span>:         <span class="r">0.182 (NO)</span>,
+  <span class="k">"grn_no_match"</span>:        <span class="r">0.019 (NO)</span>,
+  <span class="k">"gst_rate_slab"</span>:       <span class="p">"rate_5" (0.992)</span>,
+  <span class="k">"scan_quality"</span>:        <span class="a">3.66 / 5</span>
+}</pre>
+    </div>
+
+    <h2>4. Cost at Scale (Image Invoices)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Unique Image Invoices</th>
+          <th>Est. USD ($0.00032/img)</th>
+          <th>Approx. INR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>100</td><td>~$0.032</td><td><strong>~₹2.70</strong></td></tr>
+        <tr><td>1,000</td><td>~$0.32</td><td><strong>~₹27</strong></td></tr>
+        <tr><td>10,000</td><td>~$3.20</td><td><strong>~₹270</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>API Limits &amp; Tradeoffs:</strong> <code>262,144</code> input tokens max per call, up to <code>1,000</code> independent questions, <code>0</code> output tokens. A decision model does <em>not</em> extract exact rupee amounts or write summaries — send only <code>AUTO_PASS</code> files to an OCR or generative model for line-item extraction. Multi-page PDFs use more input tokens than single images.
+    </div>
+
+    <footer>
+      Endpoint: <code>POST https://generativelanguage.googleapis.com/v1beta/decisions</code> • Model: <code>gemini-decision-2</code> • All client, vendor, and invoice identifiers are masked.
+    </footer>
+  </div>
+</body>
+</html>
